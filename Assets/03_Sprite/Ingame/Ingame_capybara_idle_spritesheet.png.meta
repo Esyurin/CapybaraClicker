@@ -1,0 +1,504 @@
+fileFormatVersion: 2
+guid: 52805176f2be9d94c83d928001ca0c9c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8206028164808918390
+    second: Ingame_capybara_idle_spritesheet_0
+  - first:
+      213: -9109941055618597937
+    second: Ingame_capybara_idle_spritesheet_1
+  - first:
+      213: -8396538689652694814
+    second: Ingame_capybara_idle_spritesheet_2
+  - first:
+      213: -2248185032190249392
+    second: Ingame_capybara_idle_spritesheet_3
+  - first:
+      213: -4126705513982228824
+    second: Ingame_capybara_idle_spritesheet_4
+  - first:
+      213: 2793570697884868959
+    second: Ingame_capybara_idle_spritesheet_5
+  - first:
+      213: 4182133584551066514
+    second: Ingame_capybara_idle_spritesheet_6
+  - first:
+      213: 6892786616638484028
+    second: Ingame_capybara_idle_spritesheet_7
+  - first:
+      213: -6879205742214803169
+    second: Ingame_capybara_idle_spritesheet_8
+  - first:
+      213: 6964992826253365233
+    second: Ingame_capybara_idle_spritesheet_9
+  - first:
+      213: -7118110217460796046
+    second: Ingame_capybara_idle_spritesheet_10
+  - first:
+      213: -2548846617575630954
+    second: Ingame_capybara_idle_spritesheet_11
+  - first:
+      213: 5379774069475031511
+    second: Ingame_capybara_idle_spritesheet_12
+  - first:
+      213: -8144030063542508283
+    second: Ingame_capybara_idle_spritesheet_13
+  - first:
+      213: -2232145631686742447
+    second: Ingame_capybara_idle_spritesheet_14
+  - first:
+      213: -7109534118196093147
+    second: Ingame_capybara_idle_spritesheet_15
+  - first:
+      213: 8461759386806764630
+    second: Ingame_capybara_idle_spritesheet_16
+  - first:
+      213: -980603603532907663
+    second: Ingame_capybara_idle_spritesheet_17
+  - first:
+      213: -2883390264910076417
+    second: Ingame_capybara_idle_spritesheet_18
+  - first:
+      213: 6184875237333494186
+    second: Ingame_capybara_idle_spritesheet_19
+  - first:
+      213: -4941395961070659831
+    second: Ingame_capybara_idle_spritesheet_20
+  - first:
+      213: 8366893468351253840
+    second: Ingame_capybara_idle_spritesheet_21
+  - first:
+      213: -1644891825996777714
+    second: Ingame_capybara_idle_spritesheet_22
+  - first:
+      213: -7870096196458612887
+    second: Ingame_capybara_idle_spritesheet_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Ingame_capybara_idle_spritesheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 680
+        width: 340
+        height: 340
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9f4a2105d144426195e07ea1dfe47c4
+      internalID: 8206028164808918390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_capybara_idle_spritesheet_1
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 680
+        width: 340
+        height: 340
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6265ff1b705bc4299ab43e5f3f82e44d
+      internalID: -9109941055618597937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_capybara_idle_spritesheet_2
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 680
+        width: 340
+        height: 340
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 079053d6f98284d7c922016d90735929
+      internalID: -8396538689652694814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_capybara_idle_spritesheet_3
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 680
+        width: 340
+        height: 340
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97764cff9a70e4e8ba825dc8c10fb041
+      internalID: -2248185032190249392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_capybara_idle_spritesheet_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 340
+        width: 340
+        height: 340
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03717e6d13c874d3f9da3665ee30acea
+      internalID: -4126705513982228824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_capybara_idle_spritesheet_5
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 340
+        width: 340
+        height: 340
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 303bf91817bee4d2aaa3980326a417a7
+      internalID: 2793570697884868959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_capybara_idle_spritesheet_6
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 340
+        width: 340
+        height: 340
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d01f641a4c4244fba8cdebcd0c5bf356
+      internalID: 4182133584551066514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_capybara_idle_spritesheet_7
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 340
+        width: 340
+        height: 340
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f146bf718cbd54277a7d1b1f12edbca3
+      internalID: 6892786616638484028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_capybara_idle_spritesheet_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 340
+        height: 340
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 888fa44bf7645409b9414e52b90f152d
+      internalID: -6879205742214803169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_capybara_idle_spritesheet_9
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 0
+        width: 340
+        height: 340
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b70b19416e144e2a8dc604a4211fbb0
+      internalID: 6964992826253365233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_capybara_idle_spritesheet_10
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 0
+        width: 340
+        height: 340
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3921184491724df2a48786ee66111e7
+      internalID: -7118110217460796046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_capybara_idle_spritesheet_11
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 0
+        width: 340
+        height: 340
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9681647177292486eb5b7393e7667035
+      internalID: -2548846617575630954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 2afdc16f5e2ff4a969ed4bd2be992527
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Ingame_capybara_idle_spritesheet_0: 8206028164808918390
+      Ingame_capybara_idle_spritesheet_1: -9109941055618597937
+      Ingame_capybara_idle_spritesheet_10: -7118110217460796046
+      Ingame_capybara_idle_spritesheet_11: -2548846617575630954
+      Ingame_capybara_idle_spritesheet_2: -8396538689652694814
+      Ingame_capybara_idle_spritesheet_3: -2248185032190249392
+      Ingame_capybara_idle_spritesheet_4: -4126705513982228824
+      Ingame_capybara_idle_spritesheet_5: 2793570697884868959
+      Ingame_capybara_idle_spritesheet_6: 4182133584551066514
+      Ingame_capybara_idle_spritesheet_7: 6892786616638484028
+      Ingame_capybara_idle_spritesheet_8: -6879205742214803169
+      Ingame_capybara_idle_spritesheet_9: 6964992826253365233
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

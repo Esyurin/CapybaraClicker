@@ -1,0 +1,504 @@
+fileFormatVersion: 2
+guid: 67e93660c4d07ff488652d489e68229c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2065894553665378645
+    second: Ingame_duck_idle_0
+  - first:
+      213: 7787459477372918780
+    second: Ingame_duck_idle_1
+  - first:
+      213: 114899478033401449
+    second: Ingame_duck_idle_2
+  - first:
+      213: 346805954365963802
+    second: Ingame_duck_idle_3
+  - first:
+      213: 8432040211720818906
+    second: Ingame_duck_idle_4
+  - first:
+      213: -9065479362400284502
+    second: Ingame_duck_idle_5
+  - first:
+      213: -5694548793761927048
+    second: Ingame_duck_idle_6
+  - first:
+      213: 1754085016843977083
+    second: Ingame_duck_idle_7
+  - first:
+      213: 7907474451519557563
+    second: Ingame_duck_idle_8
+  - first:
+      213: -1734053781866617200
+    second: Ingame_duck_idle_9
+  - first:
+      213: 3945158819532892303
+    second: Ingame_duck_idle_10
+  - first:
+      213: 4514990156406794045
+    second: Ingame_duck_idle_11
+  - first:
+      213: -5041164990343572497
+    second: Ingame_duck_idle_12
+  - first:
+      213: -5482487069874869973
+    second: Ingame_duck_idle_13
+  - first:
+      213: 484351930531656684
+    second: Ingame_duck_idle_14
+  - first:
+      213: -35681336724429952
+    second: Ingame_duck_idle_15
+  - first:
+      213: -3194093085206451600
+    second: Ingame_duck_idle_16
+  - first:
+      213: -4808833419097702809
+    second: Ingame_duck_idle_17
+  - first:
+      213: 1513370888242326019
+    second: Ingame_duck_idle_18
+  - first:
+      213: -4431148315054761654
+    second: Ingame_duck_idle_19
+  - first:
+      213: 1768911256124253831
+    second: Ingame_duck_idle_20
+  - first:
+      213: -9097125297604186456
+    second: Ingame_duck_idle_21
+  - first:
+      213: 1876710932662645802
+    second: Ingame_duck_idle_22
+  - first:
+      213: 4041503041889143895
+    second: Ingame_duck_idle_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Ingame_duck_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 214
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee41049e8c1234228844daf9791cc7ba
+      internalID: -2065894553665378645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_duck_idle_1
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 214
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9e5f0f1c4a5542e5a8e5901f27d447d
+      internalID: 7787459477372918780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_duck_idle_2
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 214
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5274b12ea485a4ce7a47d579ca0a08e6
+      internalID: 114899478033401449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_duck_idle_3
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 214
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 866c2cf1dc5c1423f8cda39498e1e669
+      internalID: 346805954365963802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_duck_idle_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 107
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fcb31a072d4a4794a761be9f243be95
+      internalID: 8432040211720818906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_duck_idle_5
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 107
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfba5b7641fc94b5a8741cc28e9fc115
+      internalID: -9065479362400284502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_duck_idle_6
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 107
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 368c49836f46d443d91f5fd836e974d2
+      internalID: -5694548793761927048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_duck_idle_7
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 107
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c4d3f45271634646973a359f23f0310
+      internalID: 1754085016843977083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_duck_idle_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 491824322b7514034ae408fbd5bc68cd
+      internalID: 7907474451519557563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_duck_idle_9
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 0
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f00e774331f845bf8650484f02fb0db
+      internalID: -1734053781866617200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_duck_idle_10
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 0
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 589144927733c4f83955de70ec5e727e
+      internalID: 3945158819532892303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ingame_duck_idle_11
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 0
+        width: 107
+        height: 107
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 937a25eefcbd54c5ab3d6e289740916b
+      internalID: 4514990156406794045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d912a91adcbcc4ca38c153adf672d855
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Ingame_duck_idle_0: -2065894553665378645
+      Ingame_duck_idle_1: 7787459477372918780
+      Ingame_duck_idle_10: 3945158819532892303
+      Ingame_duck_idle_11: 4514990156406794045
+      Ingame_duck_idle_2: 114899478033401449
+      Ingame_duck_idle_3: 346805954365963802
+      Ingame_duck_idle_4: 8432040211720818906
+      Ingame_duck_idle_5: -9065479362400284502
+      Ingame_duck_idle_6: -5694548793761927048
+      Ingame_duck_idle_7: 1754085016843977083
+      Ingame_duck_idle_8: 7907474451519557563
+      Ingame_duck_idle_9: -1734053781866617200
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
