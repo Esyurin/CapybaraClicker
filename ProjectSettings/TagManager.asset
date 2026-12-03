@@ -44,5 +44,8 @@ TagManager:
   - name: UI
     uniqueID: 1246792001
     locked: 0
+  - name: VFX
+    uniqueID: 3441962371
+    locked: 0
   m_RenderingLayers:
   - Default
