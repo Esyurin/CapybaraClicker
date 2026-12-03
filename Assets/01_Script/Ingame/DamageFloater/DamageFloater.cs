@@ -1,8 +1,9 @@
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Pool;
 
-// 맞은 자리에 대미지 숫자를 튀어나오게 띄우고, 위로 올리며 흐리게 한 뒤 지우는 컴포넌트
+// 맞은 자리에 대미지 숫자를 튀어나오게 띄우고, 위로 올리며 흐리게 한 뒤 풀로 돌려보내는(풀이 없으면 지우는) 컴포넌트
 public class DamageFloater : MonoBehaviour
 {
     [Header("글자")]
@@ -27,6 +28,7 @@ public class DamageFloater : MonoBehaviour
     [SerializeField] private float _fadeDuration = 0.4f;
 
     private Sequence _sequence;
+    private IObjectPool<DamageFloater> _pool;
 
     private void Awake()
     {
@@ -39,6 +41,12 @@ public class DamageFloater : MonoBehaviour
     {
         // 오브젝트가 먼저 사라지면 남은 Tween을 끊는다
         _sequence?.Kill();
+    }
+
+    public void SetPool(IObjectPool<DamageFloater> pool)
+    {
+        // 연출이 끝나면 돌아갈 풀을 기억한다
+        _pool = pool;
     }
 
     public void Show(ClickInfo clickInfo)
@@ -65,6 +73,15 @@ public class DamageFloater : MonoBehaviour
             .Insert(0f, transform.DOScale(targetScale, _popDuration).SetEase(Ease.OutBack))
             .Insert(0f, transform.DOMoveY(startPosition.y + _riseDistance, _riseDuration))
             .Insert(_fadeDelay, DOTween.ToAlpha(() => _damageText.color, color => _damageText.color = color, 0f, _fadeDuration))
-            .OnComplete(() => Destroy(gameObject));
+            .OnComplete(Finish);
+    }
+
+    private void Finish()
+    {
+        // 풀에서 나왔으면 풀로 돌려보내고, 아니면 지운다
+        if (_pool != null)
+            _pool.Release(this);
+        else
+            Destroy(gameObject);
     }
 }
