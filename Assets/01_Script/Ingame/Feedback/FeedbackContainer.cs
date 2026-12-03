@@ -9,9 +9,9 @@ public class FeedbackContainer : MonoBehaviour
         _feedbacks = GetComponentsInChildren<IFeedback>();
     }
 
-    public void PlayAll()
+    public void PlayAll(ClickInfo clickInfo)
     {
         foreach (IFeedback feedback in _feedbacks)
-            feedback.PlayFeedback();
+            feedback.PlayFeedback(clickInfo);
     }
 }

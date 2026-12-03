@@ -11,13 +11,13 @@ public class Capybara : MonoBehaviour
     }
 
 
-    public void Hit(double damage)
+    public void Hit(ClickInfo clickInfo)
     {
-        if (damage <= 0)
+        if (clickInfo.Damage <= 0)
             return;
 
-        GameManager.Instance.AddGold(damage);
+        GameManager.Instance.AddGold(clickInfo.Damage);
 
-        _feedbackContainer.PlayAll();
+        _feedbackContainer.PlayAll(clickInfo);
     }
 }

@@ -1,4 +1,4 @@
 ﻿public interface IFeedback
 {
-    void PlayFeedback();
+    void PlayFeedback(ClickInfo clickInfo);
 }
