@@ -1107,7 +1107,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76c5117f52904c53bc0a7e0ed4872f97, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ingame.Click.Clicker
-  _damage: 1
 --- !u!1001 &1356239676
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1912,7 +1911,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AutoClicker
   _interval: 1
-  _damage: 1
 --- !u!1 &2008761712 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8701999264643342412, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
