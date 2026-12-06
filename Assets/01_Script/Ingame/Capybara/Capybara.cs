@@ -16,7 +16,7 @@ public class Capybara : MonoBehaviour
         if (clickInfo.Damage <= 0)
             return;
 
-        CurrencyManager.Instance.AddGold(clickInfo.Damage);
+        CurrencyManager.Instance.Add(CurrencyType.Gold, clickInfo.Damage);
 
         _feedbackContainer.PlayAll(clickInfo);
     }
