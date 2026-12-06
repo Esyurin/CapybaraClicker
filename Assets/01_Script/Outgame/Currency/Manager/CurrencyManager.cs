@@ -1,13 +1,13 @@
 using System;
 
-// 재화 종류별 잔액을 들고 저장소에 저장·불러오며, 바뀔 때마다 OnCurrencyChanged로 바뀐 종류를 알리는 싱글톤
+// 재화 종류별 잔액을 들고 저장소에 저장·불러오며, 바뀔 때마다 OnCurrencyChanged로 바뀐 뒤의 잔액을 알리는 싱글톤
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 {
-    private readonly double[] _balances = new double[(int)CurrencyType.Count];
+    private readonly Currency[] _balances = new Currency[(int)CurrencyType.Count];
 
     private ICurrencyRepository _repository;
 
-    public event Action<CurrencyType> OnCurrencyChanged;
+    public event Action<Currency> OnCurrencyChanged;
 
     protected override void OnAwake()
     {
@@ -18,34 +18,36 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         LoadBalances();
     }
 
-    public double Get(CurrencyType type)
+    public Currency Get(CurrencyType type)
     {
         // 해당 종류의 잔액을 돌려준다
         return _balances[(int)type];
     }
 
-    public void Add(CurrencyType type, double amount)
+    public void Add(Currency amount)
     {
-        // 0 이하는 무시한다
-        if (amount <= 0)
+        // 0은 무시한다
+        if (amount.IsZero)
             return;
 
         // 잔액을 더하고 저장한 뒤 알린다
-        _balances[(int)type] += amount;
-        _repository.Save(type, _balances[(int)type]);
-        OnCurrencyChanged?.Invoke(type);
+        int index = (int)amount.Type;
+        _balances[index] += amount;
+        _repository.Save(_balances[index]);
+        OnCurrencyChanged?.Invoke(_balances[index]);
     }
 
-    public bool TrySpend(CurrencyType type, double amount)
+    public bool TrySpend(Currency cost)
     {
-        // 0 이하이거나 잔액이 모자라면 빼지 않는다
-        if (amount <= 0 || _balances[(int)type] < amount)
+        // 0이거나 잔액이 모자라면 빼지 않는다
+        int index = (int)cost.Type;
+        if (cost.IsZero || _balances[index] < cost)
             return false;
 
         // 잔액을 빼고 저장한 뒤 알린다
-        _balances[(int)type] -= amount;
-        _repository.Save(type, _balances[(int)type]);
-        OnCurrencyChanged?.Invoke(type);
+        _balances[index] -= cost;
+        _repository.Save(_balances[index]);
+        OnCurrencyChanged?.Invoke(_balances[index]);
         return true;
     }
 
