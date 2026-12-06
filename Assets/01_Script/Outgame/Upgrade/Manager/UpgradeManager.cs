@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 기획 테이블과 저장된 레벨로 업그레이드 다섯 종류를 만들어 들고, 레벨이 오르면 저장한 뒤 OnUpgradeChanged로 알리는 싱글톤
+// 기획 테이블과 저장된 레벨로 업그레이드 다섯 종류를 만들어 들고, 바깥에는 읽기 전용으로만 내보내며, 레벨이 오르면 저장한 뒤 OnUpgradeChanged로 알리고, 업그레이드 효과로 클릭·자동 파워를 계산하는 싱글톤
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
     [SerializeField] private UpgradeSpecTableSO _specTable;
@@ -11,7 +11,10 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 
     private IUpgradeRepository _repository;
 
-    public event Action<Upgrade> OnUpgradeChanged;
+    public event Action<IReadOnlyUpgrade> OnUpgradeChanged;
+
+    public double ClickPower => CalculateClickPower();
+    public double AutoPower => CalculateAutoPower();
 
     protected override void OnAwake()
     {
@@ -22,16 +25,16 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         LoadUpgrades();
     }
 
-    public Upgrade Get(UpgradeType type)
+    public IReadOnlyUpgrade Get(UpgradeType type)
     {
-        // 해당 종류의 업그레이드를 돌려준다
+        // 해당 종류의 업그레이드를 읽기 전용으로 돌려준다
         return _upgrades[type];
     }
 
     public bool TryLevelUp(UpgradeType type)
     {
         // 최대 레벨이라 오르지 않았으면 저장하지도 알리지도 않는다
-        Upgrade upgrade = Get(type);
+        Upgrade upgrade = _upgrades[type];
         if (!upgrade.TryLevelUp())
             return false;
 
@@ -39,6 +42,24 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         _repository.SaveLevel(type, upgrade.Level);
         OnUpgradeChanged?.Invoke(upgrade);
         return true;
+    }
+
+    private double CalculateClickPower()
+    {
+        // 귤 간식은 더하고, 온천 힐링과 황금 카피바라는 퍼센트로 곱한다
+        double flat = 1 + _upgrades[UpgradeType.ClickFlat].Effect;
+        double percent = 1 + _upgrades[UpgradeType.ClickPercent].Effect / 100;
+        double allPercent = 1 + _upgrades[UpgradeType.AllPercent].Effect / 100;
+        return flat * percent * allPercent;
+    }
+
+    private double CalculateAutoPower()
+    {
+        // 오리 친구는 더하고, 카피바라 모자와 황금 카피바라는 퍼센트로 곱한다
+        double flat = 1 + _upgrades[UpgradeType.AutoFlat].Effect;
+        double percent = 1 + _upgrades[UpgradeType.AutoPercent].Effect / 100;
+        double allPercent = 1 + _upgrades[UpgradeType.AllPercent].Effect / 100;
+        return flat * percent * allPercent;
     }
 
     private void LoadUpgrades()

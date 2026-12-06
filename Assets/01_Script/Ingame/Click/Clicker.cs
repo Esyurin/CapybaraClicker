@@ -29,7 +29,7 @@ public class Clicker : MonoBehaviour
             return;
 
         // 클릭 파워, 누른 월드 좌표, 수동 클릭으로 ClickInfo를 만든다
-        ClickInfo clickInfo = new ClickInfo(GameManager.Instance.ClickPower, worldPosition, ClickType.Manual);
+        ClickInfo clickInfo = new ClickInfo(UpgradeManager.Instance.ClickPower, worldPosition, ClickType.Manual);
         capybara.Hit(clickInfo);
     }
 }

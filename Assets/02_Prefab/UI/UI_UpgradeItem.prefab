@@ -897,6 +897,7 @@ GameObject:
   - component: {fileID: 3670555815146980127}
   - component: {fileID: 8190758093841379982}
   - component: {fileID: 3543028244246768683}
+  - component: {fileID: 8535063876437383873}
   m_Layer: 5
   m_Name: UI_UpgradeItem
   m_TagString: Untagged
@@ -986,6 +987,24 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &8535063876437383873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8342796425689784062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b65e7b88ec7d2447aff411f56d98d22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_UpgradeItem
+  _type: 0
+  _levelText: {fileID: 8831602461785373084}
+  _nameText: {fileID: 3461117323421890354}
+  _descriptionText: {fileID: 7846423668614430561}
+  _costText: {fileID: 8616080377479748365}
+  _buyButton: {fileID: 5373218232015856757}
 --- !u!1 &8842287358361941612
 GameObject:
   m_ObjectHideFlags: 0

@@ -1515,6 +1515,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: UpgradeItem_ClickPercent
       objectReference: {fileID: 0}
+    - target: {fileID: 8535063876437383873, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
+      propertyPath: _type
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8616080377479748365, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_text
       value: 100
@@ -1637,6 +1641,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: UpgradeItem_AutoFlat
       objectReference: {fileID: 0}
+    - target: {fileID: 8535063876437383873, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
+      propertyPath: _type
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 8616080377479748365, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_text
       value: 50
@@ -1758,6 +1766,10 @@ PrefabInstance:
     - target: {fileID: 8342796425689784062, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_Name
       value: UpgradeItem_AutoPercent
+      objectReference: {fileID: 0}
+    - target: {fileID: 8535063876437383873, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
+      propertyPath: _type
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8616080377479748365, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_text
@@ -2006,6 +2018,10 @@ PrefabInstance:
     - target: {fileID: 8342796425689784062, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_Name
       value: UpgradeItem_AllPercent
+      objectReference: {fileID: 0}
+    - target: {fileID: 8535063876437383873, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
+      propertyPath: _type
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 8616080377479748365, guid: cd848b2560ddf4c90a5e3554cc60e012, type: 3}
       propertyPath: m_text
