@@ -31,7 +31,7 @@ public class DamageFloaterFeedback : MonoBehaviour, IFeedback
             CreateFloater,
             floater => floater.gameObject.SetActive(true),
             floater => floater.gameObject.SetActive(false),
-            floater => Destroy(floater.gameObject),
+            DestroyFloater,
             true,
             _defaultCapacity,
             _maxSize);
@@ -67,5 +67,15 @@ public class DamageFloaterFeedback : MonoBehaviour, IFeedback
         DamageFloater floater = Instantiate(_damageFloaterPrefab);
         floater.SetPool(_pool);
         return floater;
+    }
+
+    private static void DestroyFloater(DamageFloater floater)
+    {
+        // 씬이 내려가며 이미 지워졌으면 넘어간다
+        if (floater == null)
+            return;
+
+        // 풀이 버리는 대미지 숫자를 지운다
+        Destroy(floater.gameObject);
     }
 }

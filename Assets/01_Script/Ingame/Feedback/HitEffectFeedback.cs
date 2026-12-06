@@ -42,7 +42,7 @@ public class HitEffectFeedback : MonoBehaviour, IFeedback
             CreateEffect,
             null,
             effect => effect.gameObject.SetActive(false),
-            effect => Destroy(effect.gameObject),
+            DestroyEffect,
             true,
             _defaultCapacity,
             _maxSize);
@@ -79,6 +79,16 @@ public class HitEffectFeedback : MonoBehaviour, IFeedback
         GameObject effectObject = Instantiate(_hitEffectPrefab);
         effectObject.SetActive(false);
         return effectObject.GetComponent<ParticleSystem>();
+    }
+
+    private static void DestroyEffect(ParticleSystem effect)
+    {
+        // 씬이 내려가며 이미 지워졌으면 넘어간다
+        if (effect == null)
+            return;
+
+        // 풀이 버리는 이펙트를 지운다
+        Destroy(effect.gameObject);
     }
 
     private IEnumerator ReleaseAfterDelay(ParticleSystem effect)
