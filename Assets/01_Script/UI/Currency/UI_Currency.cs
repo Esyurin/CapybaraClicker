@@ -8,20 +8,20 @@ public class UI_Currency : MonoBehaviour
 
     private void Start()
     {
-        GameManager.Instance.OnGoldChanged += Refresh;
+        CurrencyManager.Instance.OnCurrencyChanged += Refresh;
         Refresh();
     }
 
     private void OnDestroy()
     {
-        if (GameManager.Instance == null)
+        if (CurrencyManager.Instance == null)
             return;
 
-        GameManager.Instance.OnGoldChanged -= Refresh;
+        CurrencyManager.Instance.OnCurrencyChanged -= Refresh;
     }
 
     private void Refresh()
     {
-        _goldText.text = GameManager.Instance.Gold.ToFormattedString();
+        _goldText.text = CurrencyManager.Instance.Gold.ToFormattedString();
     }
 }

@@ -261,6 +261,7 @@ Transform:
   m_Children:
   - {fileID: 215269141}
   - {fileID: 7475089}
+  - {fileID: 1160738692}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &165967650
@@ -791,6 +792,8 @@ MonoBehaviour:
   _damageFloaterPrefab: {fileID: 3154914905091162487, guid: 46fdc9ff59bf72432db1657282610f6e, type: 3}
   _offsetX: 0.3
   _offsetY: 0.15
+  _defaultCapacity: 10
+  _maxSize: 50
 --- !u!114 &309506778
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -805,6 +808,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HitEffectFeedback
   _hitEffectPrefab: {fileID: 5238538877814813142, guid: 47096eff328e11a418ace7db2d72aa97, type: 3}
   _lifetime: 1.5
+  _defaultCapacity: 10
+  _maxSize: 30
 --- !u!1 &463950483 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
@@ -1098,6 +1103,50 @@ Transform:
   - {fileID: 21584256}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1160738691
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1160738692}
+  - component: {fileID: 1160738693}
+  m_Layer: 0
+  m_Name: CurrencyManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1160738692
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1160738691}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 154659908}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1160738693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1160738691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 599e58e9679dd6b4bb9e82996e374963, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CurrencyManager
 --- !u!1 &1198492419
 GameObject:
   m_ObjectHideFlags: 0
