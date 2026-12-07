@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 기획 테이블과 저장된 레벨로 업그레이드 다섯 종류를 만들어 들고, 바깥에는 읽기 전용으로만 내보내며, 레벨이 오르면 저장한 뒤 OnUpgradeChanged로 알리고, 업그레이드 효과로 클릭·자동 파워를 계산하는 싱글톤
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     [SerializeField] private UpgradeSpecTableSO _specTable;
 
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
@@ -18,8 +21,17 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 
     protected override void OnAwake()
     {
-        // 저장소를 만든다
-        _repository = new PlayerPrefsUpgradeRepository();
+        // 로그인한 이메일이 없으면 경고를 남기고 로그인 화면으로 돌아간다
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+        if (string.IsNullOrEmpty(email))
+        {
+            Debug.LogWarning($"{name}: 로그인한 이메일이 없어 {LoginSceneName}을 엽니다.");
+            SceneManager.LoadScene(LoginSceneName);
+            return;
+        }
+
+        // 로그인한 이메일로 계정 전용 저장소를 만든다
+        _repository = new PlayerPrefsUpgradeRepository(email);
 
         // 저장된 레벨로 업그레이드를 만든다
         LoadUpgrades();

@@ -709,6 +709,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c847cbf7f68b7774682a6bc60cd185c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_Login
+  _loginPanel: {fileID: 338362934053018903}
+  _loadingPanel: {fileID: 2369267365005390134}
+  _progressSlider: {fileID: 1964393160223976327}
+  _progressText: {fileID: 8893447304025695150}
   _emailInput: {fileID: 561444306441813178}
   _passwordInput: {fileID: 8756980514023781551}
   _messageText: {fileID: 8340057811527050898}

@@ -2,10 +2,22 @@ using System;
 using System.Globalization;
 using UnityEngine;
 
-// 재화 잔액을 종류마다 다른 키로 PlayerPrefs에 문자열로 저장하는 저장소
+// 재화 잔액을 계정과 종류마다 다른 키로 PlayerPrefs에 문자열로 저장하는 저장소
 public class PlayerPrefsCurrencyRepository : ICurrencyRepository
 {
     private const string KeyPrefix = "Currency_";
+
+    private readonly string _email;
+
+    public PlayerPrefsCurrencyRepository(string email)
+    {
+        // 이메일이 없으면 계정마다 키를 나눌 수 없다
+        if (string.IsNullOrEmpty(email))
+            throw new ArgumentException("저장 키에 붙일 이메일이 비어 있습니다.", nameof(email));
+
+        // 모든 키 앞에 붙일 이메일을 들고 있는다
+        _email = email;
+    }
 
     public Currency Load(CurrencyType type)
     {
@@ -36,9 +48,9 @@ public class PlayerPrefsCurrencyRepository : ICurrencyRepository
         PlayerPrefs.Save();
     }
 
-    private static string GetKey(CurrencyType type)
+    private string GetKey(CurrencyType type)
     {
-        // 재화 종류마다 다른 키를 만든다
-        return KeyPrefix + type;
+        // 이메일을 앞에 붙여 계정과 재화 종류마다 다른 키를 만든다. 예: {이메일}_Currency_Gold
+        return $"{_email}_{KeyPrefix}{type}";
     }
 }
