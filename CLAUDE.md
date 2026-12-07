@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 에디터: Unity 6000.3.22f1 (`ProjectSettings/ProjectVersion.txt`)
 - 렌더링: URP 2D Renderer (`Assets/Settings/UniversalRP.asset`, `Assets/Settings/Renderer2D.asset`)
-- 씬: `Assets/00_Scene/GameScene.unity` 하나. Build Settings에도 이 씬만 등록되어 있다.
+- 씬: 씬은 Assets/00_Scene의 LoginScene(빌드 0번)과 GameScene(빌드 1번) 둘이다. 게임은 LoginScene에서 시작한다.
 - 에디터 연결: `Packages/manifest.json`에 `com.unity.pipeline`이 있다.
 
 ## 범위
