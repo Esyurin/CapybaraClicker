@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -8,12 +9,14 @@ using UnityEngine.SceneManagement;
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     private const string LoginSceneName = "LoginScene";
+    private const float PeriodicCheckIntervalSeconds = 30f;
 
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
 
     private IAttendanceRepository _repository;
     private IDateProvider _dateProvider;
     private Attendance _attendance;
+    private bool _hasFocus;
 
 #if UNITY_EDITOR
     // 하루 넘기기로 늘리는 날짜 오프셋(일). 저장하지 않는다
@@ -53,10 +56,19 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 진입 규칙으로 판정한다
         CheckInOnEnter();
+
+        // 이 매니저에는 처음 포커스 콜백이 오지 않으므로 지금 포커스 값으로 채운다
+        _hasFocus = Application.isFocused;
+
+        // 진입 판정 뒤에 주기 확인을 시작한다(ADR-09)
+        StartCoroutine(RunPeriodicCheck());
     }
 
     private void OnApplicationFocus(bool hasFocus)
     {
+        // 포커스 상태를 먼저 적는다. 주기 판정은 이 값이 참일 때만 한다
+        _hasFocus = hasFocus;
+
         // 포커스를 잃은 경우면 아무것도 하지 않는다
         if (!hasFocus)
             return;
@@ -157,6 +169,35 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 복귀 때는 새 날이면서 받을 칸이 있을 때만 팝업을 요청한다(스펙 4.1)
         if (_attendance.HasClaimable)
             OnPopupRequested?.Invoke();
+    }
+
+    private IEnumerator RunPeriodicCheck()
+    {
+        // 실제 시간으로 간격만큼 기다리는 대기 객체를 하나 만들어 계속 쓴다
+        WaitForSecondsRealtime wait = new WaitForSecondsRealtime(PeriodicCheckIntervalSeconds);
+
+        while (true)
+        {
+            // 간격만큼 기다린다
+            yield return wait;
+
+            // 포커스가 없으면 이번 차례를 건너뛴다. 그 사이 지난 자정은 복귀 판정이 맡는다
+            if (!_hasFocus)
+                continue;
+
+            // 주기 규칙으로 판정한다
+            CheckInPeriodically();
+        }
+    }
+
+    private void CheckInPeriodically()
+    {
+        // 판정을 하고, 새 날이 아니면 아무것도 하지 않는다
+        if (!_attendance.CheckIn(GetToday()))
+            return;
+
+        // 새 날이었으므로 저장한 뒤 알린다. 팝업은 요청하지 않는다(스펙 4.1)
+        SaveAndNotify();
     }
 
     private void ValidateRewardTable()
