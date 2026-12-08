@@ -371,6 +371,225 @@ public class AttendanceTests
         Assert.Throws<ArgumentOutOfRangeException>(() => attendance.GetSlotState(8));
     }
 
+    [Test]
+    public void CheckIn_2026_12_07_월_에_판정한_1_0에서_2026_12_09_수_로_부르면_true를_돌려주고_2_0_판정일은_2026_12_09가_되며_1_2일차는_Claimable_3_7일차는_Locked이다()
+    {
+        // 준비: 2026-12-07에 판정한 1/0 출석을 만든다.
+        Attendance attendance = CreateAttendance(1, 0, Today.AddDays(-1));
+
+        // 실행: 하루를 건너뛰고 2026-12-09로 판정한다.
+        bool isNewDay = attendance.CheckIn(Today.AddDays(1));
+        AttendanceSlotState[] states = ReadSlotStates(attendance);
+
+        // 확인: 새 날이고, 2/0이 되며, 판정일은 2026-12-09, 1·2일차는 받을 칸, 3~7일차는 아직이어야 한다.
+        Assert.That(isNewDay, Is.True);
+        Assert.That(attendance.UnlockedCount, Is.EqualTo(2));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(0));
+        Assert.That(attendance.LastCheckedDate, Is.EqualTo(Today.AddDays(1)));
+        Assert.That(states, Is.EqualTo(new[]
+        {
+            AttendanceSlotState.Claimable,
+            AttendanceSlotState.Claimable,
+            AttendanceSlotState.Locked,
+            AttendanceSlotState.Locked,
+            AttendanceSlotState.Locked,
+            AttendanceSlotState.Locked,
+            AttendanceSlotState.Locked
+        }));
+    }
+
+    [Test]
+    public void TryClaim_3_0에서_부르면_true를_돌려주고_3_3이_되며_rewards는_차례대로_골드_100_골드_100_젬_5다()
+    {
+        // 준비: 3/0 출석을 만든다.
+        Attendance attendance = CreateAttendance(3, 0, Today);
+
+        // 실행: 받을 칸을 한 번에 받는다.
+        bool claimed = attendance.TryClaim(out IReadOnlyList<Currency> rewards);
+
+        // 확인: 받았고, 3/3이 되며, 받은 보상은 차례대로 골드 100, 골드 100, 젬 5여야 한다.
+        Assert.That(claimed, Is.True);
+        Assert.That(attendance.UnlockedCount, Is.EqualTo(3));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(3));
+        Assert.That(rewards, Is.EqualTo(new[]
+        {
+            new Currency(CurrencyType.Gold, 100),
+            new Currency(CurrencyType.Gold, 100),
+            new Currency(CurrencyType.Gem, 5)
+        }));
+    }
+
+    [Test]
+    public void 판정일이_2026_12_07인_7_7에서_2026_12_08로_부르면_true를_돌려주고_1_0_판정일은_2026_12_08이_되며_1일차는_Claimable_2_7일차는_Locked이다()
+    {
+        // 준비: 판정일이 2026-12-07인 7/7 출석을 만든다.
+        Attendance attendance = CreateAttendance(7, 7, Today.AddDays(-1));
+
+        // 실행: 2026-12-08로 판정한다.
+        bool isNewDay = attendance.CheckIn(Today);
+        AttendanceSlotState[] states = ReadSlotStates(attendance);
+
+        // 확인: 새 날이고, 1/0으로 리셋되며, 판정일은 2026-12-08, 1일차는 받을 칸, 2~7일차는 아직이어야 한다.
+        Assert.That(isNewDay, Is.True);
+        Assert.That(attendance.UnlockedCount, Is.EqualTo(1));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(0));
+        Assert.That(attendance.LastCheckedDate, Is.EqualTo(Today));
+        Assert.That(states, Is.EqualTo(new[]
+        {
+            AttendanceSlotState.Claimable,
+            AttendanceSlotState.Locked,
+            AttendanceSlotState.Locked,
+            AttendanceSlotState.Locked,
+            AttendanceSlotState.Locked,
+            AttendanceSlotState.Locked,
+            AttendanceSlotState.Locked
+        }));
+    }
+
+    [Test]
+    public void 판정일이_2026_12_07인_6_2에서_2026_12_08로_부르면_true를_돌려주고_7_2가_된다_7칸째까지는_연다()
+    {
+        // 준비: 판정일이 2026-12-07인 6/2 출석을 만든다.
+        Attendance attendance = CreateAttendance(6, 2, Today.AddDays(-1));
+
+        // 실행: 2026-12-08로 판정한다.
+        bool isNewDay = attendance.CheckIn(Today);
+
+        // 확인: 새 날이고, 7칸째가 열려 7/2가 되어야 한다.
+        Assert.That(isNewDay, Is.True);
+        Assert.That(attendance.UnlockedCount, Is.EqualTo(7));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void 판정일이_2026_12_07인_7_3에서_2026_12_08로_부르면_true를_돌려주고_7_3_그대로이며_판정일은_2026_12_08로_바뀐다()
+    {
+        // 준비: 판정일이 2026-12-07인 7/3 출석을 만든다.
+        Attendance attendance = CreateAttendance(7, 3, Today.AddDays(-1));
+
+        // 실행: 2026-12-08로 판정한다.
+        bool isNewDay = attendance.CheckIn(Today);
+
+        // 확인: 새 날이고, 7/3 그대로이며, 판정일은 2026-12-08이어야 한다.
+        Assert.That(isNewDay, Is.True);
+        Assert.That(attendance.UnlockedCount, Is.EqualTo(7));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(3));
+        Assert.That(attendance.LastCheckedDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void 판정일이_2026_12_07인_7_6_7일차만_받을_칸_에서_2026_12_08로_부르면_true를_돌려주고_7_6_그대로이며_리셋하지_않음_판정일은_2026_12_08로_바뀐다()
+    {
+        // 준비: 7일차만 받을 칸인, 판정일이 2026-12-07인 7/6 출석을 만든다.
+        Attendance attendance = CreateAttendance(7, 6, Today.AddDays(-1));
+
+        // 실행: 2026-12-08로 판정한다.
+        bool isNewDay = attendance.CheckIn(Today);
+
+        // 확인: 새 날이고, 리셋하지 않아 7/6 그대로이며, 판정일은 2026-12-08이어야 한다.
+        Assert.That(isNewDay, Is.True);
+        Assert.That(attendance.UnlockedCount, Is.EqualTo(7));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(6));
+        Assert.That(attendance.LastCheckedDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void 판정일이_2026_12_08인_7_3을_TryClaim해_7_7이_된_뒤_2026_12_08로_다시_부르면_false를_돌려주고_7_7_판정일_2026_12_08_그대로다()
+    {
+        // 준비: 판정일이 2026-12-08인 7/3 출석을 만들고 받아서 7/7로 만든다.
+        Attendance attendance = CreateAttendance(7, 3, Today);
+        attendance.TryClaim(out _);
+
+        // 실행: 같은 날로 다시 판정한다.
+        bool isNewDay = attendance.CheckIn(Today);
+
+        // 확인: 새 날이 아니고, 7/7과 판정일 2026-12-08이 그대로여야 한다.
+        Assert.That(isNewDay, Is.False);
+        Assert.That(attendance.UnlockedCount, Is.EqualTo(7));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(7));
+        Assert.That(attendance.LastCheckedDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void 판정일이_2026_12_01인_7_7에서_날을_건너뛰고_2026_12_08로_부르면_true를_돌려주고_1_0_건너뛴_날만큼_더_열지_않음_판정일은_2026_12_08이_된다()
+    {
+        // 준비: 판정일이 2026-12-01인 7/7 출석을 만든다.
+        Attendance attendance = CreateAttendance(7, 7, new DateTime(2026, 12, 1));
+
+        // 실행: 여러 날을 건너뛰고 2026-12-08로 판정한다.
+        bool isNewDay = attendance.CheckIn(Today);
+
+        // 확인: 새 날이고, 건너뛴 날과 상관없이 1/0이 되며, 판정일은 2026-12-08이어야 한다.
+        Assert.That(isNewDay, Is.True);
+        Assert.That(attendance.UnlockedCount, Is.EqualTo(1));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(0));
+        Assert.That(attendance.LastCheckedDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void 판정일이_2026_12_07인_7_7을_2026_12_08로_리셋해_1_0이_된_뒤_2026_12_08로_다시_부르면_false를_돌려주고_1_0_그대로다()
+    {
+        // 준비: 판정일이 2026-12-07인 7/7 출석을 만들고 2026-12-08로 판정해 리셋한다.
+        Attendance attendance = CreateAttendance(7, 7, Today.AddDays(-1));
+        attendance.CheckIn(Today);
+
+        // 실행: 같은 날로 다시 판정한다.
+        bool isNewDay = attendance.CheckIn(Today);
+
+        // 확인: 새 날이 아니고, 1/0 그대로여야 한다.
+        Assert.That(isNewDay, Is.False);
+        Assert.That(attendance.UnlockedCount, Is.EqualTo(1));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 판정일이_2026_12_08인_3_1에서_2026_12_07로_부르면_false를_돌려주고_3_1_판정일_2026_12_08_그대로다()
+    {
+        // 준비: 판정일이 2026-12-08인 3/1 출석을 만든다.
+        Attendance attendance = CreateAttendance(3, 1, Today);
+
+        // 실행: 시계를 되돌려 2026-12-07로 판정한다.
+        bool isNewDay = attendance.CheckIn(Today.AddDays(-1));
+
+        // 확인: 새 날이 아니고, 3/1과 판정일 2026-12-08이 그대로여야 한다.
+        Assert.That(isNewDay, Is.False);
+        Assert.That(attendance.UnlockedCount, Is.EqualTo(3));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+        Assert.That(attendance.LastCheckedDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void 판정일이_2026_12_08인_7_7에서_2026_12_07로_부르면_false를_돌려주고_7_7_리셋하지_않음_판정일_2026_12_08_그대로다()
+    {
+        // 준비: 판정일이 2026-12-08인 7/7 출석을 만든다.
+        Attendance attendance = CreateAttendance(7, 7, Today);
+
+        // 실행: 시계를 되돌려 2026-12-07로 판정한다.
+        bool isNewDay = attendance.CheckIn(Today.AddDays(-1));
+
+        // 확인: 새 날이 아니고, 리셋하지 않아 7/7이며, 판정일 2026-12-08이 그대로여야 한다.
+        Assert.That(isNewDay, Is.False);
+        Assert.That(attendance.UnlockedCount, Is.EqualTo(7));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(7));
+        Assert.That(attendance.LastCheckedDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void TryClaim_7_7에서_부르면_false를_돌려주고_rewards는_빈_목록이며_상태는_7_7_그대로다()
+    {
+        // 준비: 7/7 출석을 만든다.
+        Attendance attendance = CreateAttendance(7, 7, Today);
+
+        // 실행: 받을 칸이 없는데 받으려 한다.
+        bool claimed = attendance.TryClaim(out IReadOnlyList<Currency> rewards);
+
+        // 확인: 받지 못하고, 보상은 비어 있으며, 7/7 그대로여야 한다.
+        Assert.That(claimed, Is.False);
+        Assert.That(rewards, Is.Empty);
+        Assert.That(attendance.UnlockedCount, Is.EqualTo(7));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(7));
+    }
+
     private static Attendance CreateAttendance(int unlockedCount, int claimedCount, DateTime? lastCheckedDate)
     {
         // 기본 보상 7줄로 출석을 만든다

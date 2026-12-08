@@ -15,6 +15,11 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     private IDateProvider _dateProvider;
     private Attendance _attendance;
 
+#if UNITY_EDITOR
+    // 하루 넘기기로 늘리는 날짜 오프셋(일). 저장하지 않는다
+    private int _debugDayOffset;
+#endif
+
     public event Action<IReadOnlyAttendance> OnAttendanceChanged;
     public event Action OnPopupRequested;
 
@@ -46,13 +51,8 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         if (_attendance == null)
             return;
 
-        // 진입 판정을 하고, 새 날이었으면 저장한 뒤 알린다
-        if (_attendance.CheckIn(_dateProvider.Today))
-            SaveAndNotify();
-
-        // 진입 때는 새 날 여부와 상관없이 받을 칸이 있으면 팝업을 요청한다(스펙 4.1)
-        if (_attendance.HasClaimable)
-            OnPopupRequested?.Invoke();
+        // 진입 규칙으로 판정한다
+        CheckInOnEnter();
     }
 
     public IReadOnlyAttendance Get()
@@ -76,6 +76,73 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     {
         // HUD 버튼처럼 언제든 팝업을 열고 싶을 때 같은 팝업 요청 이벤트를 낸다(스펙 4.2)
         OnPopupRequested?.Invoke();
+    }
+
+#if UNITY_EDITOR
+    public void DebugAdvanceDay()
+    {
+        // 출석 상태가 없으면(로그인 화면으로 돌아가는 중) 아무것도 하지 않는다
+        if (_attendance == null)
+            return;
+
+        // 날짜 오프셋을 하루 늘리고, 복귀와 같은 규칙으로 판정한다(ADR-13)
+        _debugDayOffset++;
+        CheckInOnResume();
+    }
+
+    public void DebugReset()
+    {
+        // 출석 상태가 없으면(로그인 화면으로 돌아가는 중) 아무것도 하지 않는다
+        if (_attendance == null)
+            return;
+
+        // 상태를 0/0, 판정일 없음으로 만들어 기존 Save로 저장한다(ADR-13)
+        _attendance = new Attendance(_attendance.Rewards, 0, 0, null);
+        _repository.Save(_attendance);
+
+        // 날짜 오프셋을 되돌리고, 진입과 같은 규칙으로 판정한다
+        _debugDayOffset = 0;
+        CheckInOnEnter();
+    }
+#endif
+
+    private DateTime GetToday()
+    {
+        // 날짜 공급자에서 오늘 날짜를 받는다
+        DateTime today = _dateProvider.Today;
+
+#if UNITY_EDITOR
+        // 에디터에서는 하루 넘기기로 늘린 오프셋만큼 날짜를 더한다
+        today = today.AddDays(_debugDayOffset);
+#endif
+
+        // 판정에 쓸 오늘 날짜를 돌려준다
+        return today;
+    }
+
+    private void CheckInOnEnter()
+    {
+        // 판정을 하고, 새 날이었으면 저장한 뒤 알린다
+        if (_attendance.CheckIn(GetToday()))
+            SaveAndNotify();
+
+        // 진입 때는 새 날 여부와 상관없이 받을 칸이 있으면 팝업을 요청한다(스펙 4.1)
+        if (_attendance.HasClaimable)
+            OnPopupRequested?.Invoke();
+    }
+
+    private void CheckInOnResume()
+    {
+        // 판정을 하고, 새 날이 아니면 저장·알림·팝업 없이 끝낸다
+        if (!_attendance.CheckIn(GetToday()))
+            return;
+
+        // 새 날이었으므로 저장한 뒤 알린다(열린 팝업은 이 알림으로 다시 그려진다)
+        SaveAndNotify();
+
+        // 복귀 때는 새 날이면서 받을 칸이 있을 때만 팝업을 요청한다(스펙 4.1)
+        if (_attendance.HasClaimable)
+            OnPopupRequested?.Invoke();
     }
 
     private void ValidateRewardTable()

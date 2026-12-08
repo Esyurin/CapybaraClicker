@@ -58,9 +58,21 @@ public class Attendance : IReadOnlyAttendance
         if (LastCheckedDate.HasValue && todayDate <= LastCheckedDate.Value)
             return false;
 
-        // 판정일을 오늘로 바꾸고 칸을 하나 연다
+        // 새 날이면 판정일은 항상 오늘로 바꾼다
         LastCheckedDate = todayDate;
-        UnlockedCount++;
+
+        // 한 바퀴를 다 받았으면(받은 칸 7) 두 카운터를 0으로 돌려 새 바퀴를 시작한다
+        if (ClaimedCount == DayCount)
+        {
+            UnlockedCount = 0;
+            ClaimedCount = 0;
+        }
+
+        // 상한(7칸)이 아닐 때만 칸을 하나 연다
+        if (UnlockedCount < DayCount)
+            UnlockedCount++;
+
+        // 새 날이었음을 알린다
         return true;
     }
 

@@ -5,6 +5,9 @@ using UnityEngine;
 // 출석 슬롯 하나. 맡은 일차의 상태에 따라 오브젝트를 켜고 끄고, 보상 금액을 적는다
 public class UI_AttendanceSlot : MonoBehaviour
 {
+    private const string GoldName = "골드";
+    private const string GemName = "젬";
+
     [SerializeField] private int _day;
     [SerializeField] private TextMeshProUGUI _amountText;
     [SerializeField] private GameObject[] _claimedObjects;
@@ -37,8 +40,23 @@ public class UI_AttendanceSlot : MonoBehaviour
         SetAllActive(_claimedObjects, state == AttendanceSlotState.Claimed);
         SetAllActive(_claimableObjects, state == AttendanceSlotState.Claimable);
 
-        // 보상 금액을 테이블 값으로 적는다
-        _amountText.text = attendance.Rewards[_day - 1].Reward.ToFormattedString();
+        // 보상 금액과 재화 이름을 테이블 값으로 적는다(예: +100 골드)
+        Currency reward = attendance.Rewards[_day - 1].Reward;
+        _amountText.text = $"+{reward.ToFormattedString()} {GetCurrencyName(reward.Type)}";
+    }
+
+    private static string GetCurrencyName(CurrencyType type)
+    {
+        // 화면에 보일 재화 이름을 돌려준다
+        switch (type)
+        {
+            case CurrencyType.Gold:
+                return GoldName;
+            case CurrencyType.Gem:
+                return GemName;
+            default:
+                return type.ToString();
+        }
     }
 
     private static bool HasEmpty(GameObject[] objects)
