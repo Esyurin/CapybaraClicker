@@ -35,6 +35,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 새 에셋은 `Assets` 아래의 기존 번호 폴더(`00_Scene`~`07_Data`)에 둔다. 스크립트는 `Assets/01_Script`, 기획 값은 `Assets/07_Data`에 둔다.
 - `Assets/04_Animation`의 클립과 Animator Controller는 요청 없이 고치지 않는다.
 - GameScene의 루트에는 Main Camera와 Global Light 2D가 있다.
+- 새 오브젝트는 맞는 묶음 아래에 둔다. 단, 씬이 바뀌어도 남는 `AccountManager`는 `DontDestroyOnLoad`를 쓰므로 `LoginScene`의 루트에 둔다.
 - Unity가 생성한 파일과 폴더(`*.csproj`, `*.sln`, `Library`, `Temp`, `Logs`, `UserSettings`)는 손으로 고치지 않는다.
 - 씬·프리팹 수정과 에셋 이동은 Unity Editor에서 하고, `.meta` 파일은 에셋과 함께 관리한다.
 
@@ -82,3 +83,5 @@ Unity에서 더 지키는 것:
 
 - 요청받은 범위 밖의 파일을 고치지 않는다.
 - 코드를 고친 뒤에는 Console에 컴파일 오류가 없는지 확인한다.
+- `4.Domain`이나 명세 코드를 고친 뒤에는 EditMode 테스트를 돌려 모두 통과해야 끝난 것이다. 테스트가 실패하면 테스트를 고치지 말고 어떤 테스트가 왜 실패했는지 알린다.
+- 테스트는 `Assets/01_Script/Tests/Editor`에 둔다.
