@@ -1,6 +1,16 @@
 // 로그인 버튼 한 번으로, 처음 쓰는 이메일은 가입하고 가입한 이메일은 로그인하는 유스케이스 클래스.
 public class LogInOrRegisterUseCase
 {
+    // 이메일 꼴과 비밀번호 규칙을 보는 명세.
+    private readonly ISpecification<string> _emailRule = new EmailSpecification();
+    private readonly ISpecification<string> _passwordRule = new PasswordSpecification();
+
+    public bool CanExecute(string email, string password)
+    {
+        // 이메일과 비밀번호가 두 명세를 모두 지켜야 실행할 수 있다.
+        return _emailRule.IsSatisfiedBy(email) && _passwordRule.IsSatisfiedBy(password);
+    }
+
     public AuthResult Execute(string email, string password)
     {
         // 두 글자로 Account를 만든다(규칙을 어기면 Account가 예외를 던진다).

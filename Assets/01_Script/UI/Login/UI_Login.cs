@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 로그인 화면. 이메일·비밀번호 입력 칸과 안내 글, 로그인 버튼을 들고 버튼 누름을 받는다
+// 로그인 화면. 이메일·비밀번호 입력 칸과 안내 글, 로그인 버튼을 들고, 글자를 칠 때마다 틀린 곳을 알리며 버튼 누름을 받는다
 public class UI_Login : MonoBehaviour
 {
     // 로그인에 성공하면 불러올 씬 이름.
@@ -34,6 +34,10 @@ public class UI_Login : MonoBehaviour
     // 로그인 버튼 한 번으로 가입과 로그인을 처리하는 유스케이스.
     private readonly LogInOrRegisterUseCase _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
 
+    // 글자를 칠 때마다 틀린 곳을 알려 줄 이메일·비밀번호 명세.
+    private readonly ISpecification<string> _emailRule = new EmailSpecification();
+    private readonly ISpecification<string> _passwordRule = new PasswordSpecification();
+
     // GameScene을 불러오는 중인지. 두 번 불러오지 않게 막는다.
     private bool _isLoading;
 
@@ -48,16 +52,57 @@ public class UI_Login : MonoBehaviour
 
         // 로그인 버튼을 누르면 OnLoginButtonClicked가 불리게 한다
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
+
+        // 두 칸에 글자를 칠 때마다 OnInputChanged가 불리게 한다
+        _emailInput.onValueChanged.AddListener(OnInputChanged);
+        _passwordInput.onValueChanged.AddListener(OnInputChanged);
+
+        // 처음 상태로 안내 글과 버튼을 맞춘다
+        RefreshValidation();
     }
 
     private void OnDestroy()
     {
-        // 버튼이 먼저 사라졌으면 넘어간다
-        if (_loginButton == null)
+        // 로그인 버튼 구독을 끊는다. 먼저 사라졌으면 넘어간다
+        if (_loginButton != null)
+            _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
+
+        // 두 입력 칸 구독을 끊는다. 먼저 사라졌으면 넘어간다
+        if (_emailInput != null)
+            _emailInput.onValueChanged.RemoveListener(OnInputChanged);
+        if (_passwordInput != null)
+            _passwordInput.onValueChanged.RemoveListener(OnInputChanged);
+    }
+
+    private void OnInputChanged(string _)
+    {
+        // 어느 칸이 바뀌든 두 칸을 모두 다시 확인한다
+        RefreshValidation();
+    }
+
+    private void RefreshValidation()
+    {
+        // 불러오는 중에는 안내 글과 버튼을 건드리지 않는다
+        if (_isLoading)
             return;
 
-        // 로그인 버튼 구독을 끊는다
-        _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
+        string email = _emailInput.text;
+        string password = _passwordInput.text;
+
+        // 글자를 친 칸만 명세에 묻는다. 빈 칸은 아직 틀렸다고 알리지 않는다
+        bool isEmailWrong = !string.IsNullOrEmpty(email) && !_emailRule.IsSatisfiedBy(email);
+        bool isPasswordWrong = !string.IsNullOrEmpty(password) && !_passwordRule.IsSatisfiedBy(password);
+
+        // 틀린 칸이 있으면 그 명세의 안내문을, 없으면 빈 글을 보인다
+        if (isEmailWrong)
+            _messageText.text = _emailRule.ErrorMessage;
+        else if (isPasswordWrong)
+            _messageText.text = _passwordRule.ErrorMessage;
+        else
+            _messageText.text = string.Empty;
+
+        // 유스케이스가 실행할 수 있다고 할 때만 로그인 버튼을 누를 수 있게 한다
+        _loginButton.interactable = _logInOrRegisterUseCase.CanExecute(email, password);
     }
 
     private void OnLoginButtonClicked()
