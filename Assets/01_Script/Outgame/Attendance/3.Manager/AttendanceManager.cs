@@ -55,6 +55,20 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         CheckInOnEnter();
     }
 
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        // 포커스를 잃은 경우면 아무것도 하지 않는다
+        if (!hasFocus)
+            return;
+
+        // 출석 상태가 없으면(로그인 화면으로 돌아가는 중) 아무것도 하지 않는다
+        if (_attendance == null)
+            return;
+
+        // 복귀 규칙대로 판정한다(ADR-08, 스펙 4.1)
+        CheckInOnResume();
+    }
+
     public IReadOnlyAttendance Get()
     {
         // 출석 상태를 읽기 전용으로 돌려준다
