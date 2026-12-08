@@ -84,3 +84,9 @@ crashlytics-build.properties
 !Tools/Lint/Lint.csproj
 Tools/Lint/bin/
 Tools/Lint/obj/
+
+# archify 산출물
+.archify/
+
+# Rider 설정
+*.DotSettings
