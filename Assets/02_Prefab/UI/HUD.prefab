@@ -419,6 +419,7 @@ GameObject:
   - component: {fileID: 2224541244929691018}
   - component: {fileID: 6957060201638956439}
   - component: {fileID: 5208946201157087590}
+  - component: {fileID: 2281543007815501176}
   m_Layer: 5
   m_Name: AttendanceButton
   m_TagString: Untagged
@@ -529,6 +530,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2281543007815501176
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2319404433083915974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1348b5e19f234ad478fa13bf38eb829c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceButton
+  _button: {fileID: 5208946201157087590}
 --- !u!1 &2526500252365705811
 GameObject:
   m_ObjectHideFlags: 0

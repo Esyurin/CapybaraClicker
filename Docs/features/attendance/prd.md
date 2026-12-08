@@ -1,7 +1,7 @@
 # 출석체크 PRD
 
 - **근거 문서:** `Docs/features/attendance/spec-fixed.md` (출석체크 확정 스펙, 이하 "스펙")
-- **상태:** 3절 기술 결정 중 ADR-09, ADR-11과 ADR-07의 일부를 뺀 나머지를 정했다(2026-12-08).
+- **상태:** 3절 기술 결정 중 ADR-09, ADR-11을 뺀 나머지를 정했다(2026-12-08). ADR-07의 남은 TODO는 이슈 1의 시그니처를 정하며 채웠다.
 
 ## 정의서와 다른 곳
 
@@ -215,19 +215,27 @@ PRD가 스펙과 다르게 정한 곳을 모은다. 스펙은 고치지 않았�
   - **팝업 열기 주체:** 매니저다. `AttendanceManager`가 판정 시점과 `CheckIn` 결과, `HasClaimable`을 보고 `OnPopupRequested`를 낸다. UI는 이 이벤트를 받아 열기만 한다.
   - **UI 스크립트:**
     - **`UI_AttendancePopup`:** `OnAttendanceChanged`를 구독해 슬롯, `MessageText`, 수령 버튼을 다시 그리고(스펙 4.4), `OnPopupRequested`를 받아 연다. 수령 버튼은 `ClaimAttendanceUseCase.Execute()`를 부르고, 성공하면 `Confetti`를 한 번 재생한다. X 버튼으로만 닫는다.
+      - **`Confetti` 재생:** 프리팹의 `Confetti`는 `Image` 한 장이다. 평소에는 꺼 두고, 수령하면 켰다가 `_confettiDuration`(기본 1초) 뒤에 끈다. 애니메이션 에셋은 만들지 않는다.
     - **`UI_AttendanceSlot`:** 일차 하나를 맡는다. `IReadOnlyAttendance.GetSlotState(day)`에 따라 스펙 4.3의 오브젝트를 켜고 끈다. 보상 글자는 테이블에서 받아 `ToFormattedString()`으로 적는다.
+      - **상태 오브젝트:** 상태별 배열 두 개(`_claimedObjects`, `_claimableObjects`)로 받는다. Slot7은 `ReadyBg`가 없으므로 `_claimableObjects`에 `ReadyGlow`를 넣는다(스펙 7절).
     - **`UI_AttendanceButton`:** HUD 버튼을 누르면 팝업을 연다.
-  - **TODO:** 진입 팝업 요청을 UI가 놓치지 않게 할 구독 시점과 자리는 정하지 않았다.
-    - **문제:** 기존 UI는 `Start`에서 구독한다. 그런데 매니저가 진입 판정을 `OnAwake`에서 하면 이벤트가 구독보다 먼저 나간다. 꺼져 있는 팝업 오브젝트는 `Awake`조차 돌지 않는다.
-    - **정하지 않은 이유:** `UI_AttendancePopup.prefab`과 GameScene에서 팝업이 처음에 켜져 있는지, 어떤 오브젝트 아래 있는지 확인한 뒤에 정한다.
+  - **진입 팝업 구독 시점과 자리:** 이슈 1의 시그니처를 정하며 정했다(2026-12-08, `issue-1.md` 1.4절).
+    - **확인한 사실:** `UI_AttendancePopup.prefab`의 루트는 켜진 채로 시작하고 자기 `Canvas`를 들고 있다. 자식은 `Window`와 `Confetti`다. 기존 UI는 `Start`에서 구독하고, 오브젝트 사이의 `Awake`·`Start` 순서는 보장되지 않는다.
+    - **실행 순서:** `AttendanceManager`에 `[DefaultExecutionOrder(-100)]`을 붙여 다른 스크립트보다 `Awake`와 `Start`가 먼저 돈다.
+    - **팝업 쪽:** `UI_AttendancePopup`은 프리팹 루트에 붙인다. `Awake`에서 매니저 이벤트를 구독하고 루트의 `Canvas`를 꺼서 숨긴다. 열기와 닫기는 `Canvas.enabled`로 한다. 루트 오브젝트는 계속 켜져 있으므로 닫혀 있어도 구독이 유지된다.
+    - **매니저 쪽:** `OnAwake`에서는 상태를 불러오기만 하고, 진입 판정은 `Start`에서 한다. 받을 칸이 있으면 `OnPopupRequested`를 낸다. 모든 `Awake`가 끝난 뒤이므로 팝업은 이미 구독하고 있다.
 - **Alternatives:**
   - **UI가 판정 결과를 보고 직접 열지 정하기:** 고르지 않았다. 스펙 4.1의 규칙이 UI로 흩어지고, 시점마다 다른 조건을 UI가 알아야 한다.
   - **매니저가 팝업을 직접 켜기:** 고르지 않았다. 매니저가 UI 오브젝트를 알게 되어 "화면은 매니저 이벤트를 구독한다"는 방향과 거꾸로 된다.
+  - **진입만 값으로 읽기:** 고르지 않았다. 매니저가 `OnAwake`에서 진입 판정을 하고 "진입 팝업 대기" 값을 들며, 팝업이 기존 UI처럼 `Start`에서 그 값을 읽어 여는 안이다. 실행 순서를 건드리지 않는 장점이 있지만, 매니저에 멤버가 하나 늘고 팝업을 여는 길이 이벤트와 값 읽기 둘로 갈린다.
+  - **팝업 루트를 꺼서 숨기기:** 고르지 않았다. 꺼진 오브젝트는 `Awake`가 돌지 않고 이벤트도 받지 못한다.
 - **Consequences:**
   - **좋은 점:** 언제 열지는 매니저 한 곳만 보면 된다. 팝업이 열린 채 판정으로 상태가 바뀌어도(스펙 4.2) `OnAttendanceChanged`로 다시 그려진다.
   - **좋은 점:** 수령 버튼이 `UI_UpgradeItem`과 같은 방식(UseCase 호출 → 이벤트로 다시 그리기)으로 동작한다.
+  - **좋은 점:** 팝업을 여는 길이 `OnPopupRequested` 하나로 유지된다. 진입, 복귀, 디버그 메뉴(ADR-13)가 모두 같은 이벤트를 쓴다.
   - **단점:** 이벤트가 둘(`OnAttendanceChanged`, `OnPopupRequested`)이라서 구독과 해제를 둘 다 챙겨야 한다.
-  - **단점:** 구독 시점 TODO를 풀기 전에는 진입 팝업이 뜨는지 보장할 수 없다.
+  - **단점:** `[DefaultExecutionOrder]`와 `Awake` 구독은 프로젝트에서 처음 쓰는 방식이다. 기존 매니저와 UI(`Start` 구독)와 모양이 달라서, 출석 코드를 검수할 때 이 차이를 알고 읽어야 한다.
+  - **단점:** 팝업이 닫혀 있어도 루트 오브젝트와 스크립트는 켜져 있다. `Canvas`를 끄는 것만으로 입력이 막히는지는 Play로 확인한다(이슈 1, 이슈 2).
 
 ### 3.2 구현 방식
 
