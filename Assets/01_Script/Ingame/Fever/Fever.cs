@@ -1,10 +1,11 @@
 using System;
 
-// 수동 타격으로 게이지를 모으고, 필요 클릭 수에 닿으면 피버를 시작하며, 지속 시간이 지나면 피버를 끝내는 엔티티
+// 수동 타격으로 게이지를 모으고 누르지 않으면 줄이며, 필요 클릭 수에 닿으면 피버를 시작하고 지속 시간이 지나면 끝내는 엔티티
 public class Fever
 {
     private readonly FeverSpec _spec;
     private float _remainingSeconds;
+    private float _idleSeconds;
 
     public float Gauge { get; private set; }
     public bool IsActive { get; private set; }
@@ -51,6 +52,9 @@ public class Fever
         // 게이지를 1 올린다
         Gauge++;
 
+        // 마지막 타격 뒤 지난 시간을 처음부터 다시 잰다(EC-004)
+        _idleSeconds = 0f;
+
         // 필요 클릭 수에 닿으면 피버를 시작하고, 남은 시간을 지속 시간으로 둔다
         if (Gauge >= _spec.RequiredClickCount)
         {
@@ -64,9 +68,9 @@ public class Fever
 
     public bool Advance(float deltaSeconds)
     {
-        // 피버가 아니면 바뀌는 것이 없다
+        // 피버가 아니면 모으는 중 감소 규칙으로 진행한다
         if (!IsActive)
-            return false;
+            return AdvanceDecay(deltaSeconds);
 
         // 남은 시간에서 경과 시간을 뺀다
         _remainingSeconds -= deltaSeconds;
@@ -81,5 +85,29 @@ public class Fever
 
         // 피버 중에는 비율이 매 프레임 바뀌므로 바뀐 것으로 알린다
         return true;
+    }
+
+    private bool AdvanceDecay(float deltaSeconds)
+    {
+        // 감소 대기 시간을 넘긴 만큼만 이번에 줄일 시간으로 잡는다
+        float decaySeconds = _idleSeconds + deltaSeconds - _spec.DecayDelaySeconds;
+
+        // 마지막 타격 뒤 지난 시간을 늘리되 감소 대기 시간에서 멈춘다
+        _idleSeconds = Math.Min(_idleSeconds + deltaSeconds, _spec.DecayDelaySeconds);
+
+        // 아직 대기 중이면 줄이지 않는다
+        if (decaySeconds <= 0f)
+            return false;
+
+        // 게이지가 이미 0이면 줄일 것이 없다
+        if (Gauge <= 0f)
+            return false;
+
+        // 줄인 시간만큼 게이지를 줄이고 0 아래로 내려가지 않게 한다(EC-003)
+        float gaugeBefore = Gauge;
+        Gauge = Math.Max(Gauge - decaySeconds * _spec.DecayPerSecond, 0f);
+
+        // 게이지가 실제로 바뀌었을 때만 바뀐 것으로 알린다
+        return Gauge != gaugeBefore;
     }
 }

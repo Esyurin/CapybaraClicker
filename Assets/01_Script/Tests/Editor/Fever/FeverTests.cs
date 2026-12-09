@@ -3,7 +3,7 @@ using System.Globalization;
 using NUnit.Framework;
 using UnityEngine;
 
-// 피버 엔티티가 정해 둔 규칙대로 게이지를 모으고, 피버를 시작하고 끝내는지 확인하는 테스트.
+// 피버 엔티티가 정해 둔 규칙대로 게이지를 모으고 줄이며, 피버를 시작하고 끝내는지 확인하는 테스트.
 public class FeverTests
 {
     private const int RequiredClickCount = 50;
@@ -206,6 +206,124 @@ public class FeverTests
         Assert.That(changed, Is.False);
         Assert.That(fever.Gauge, Is.EqualTo(0f));
         Assert.That(fever.IsActive, Is.False);
+    }
+
+    [Test]
+    public void 감소_대기_시간_직전까지는_게이지가_줄지_않는다()
+    {
+        // 준비: 게이지 20을 만든다.
+        Fever fever = CreateFeverWithGauge(20);
+
+        // 실행: 감소 대기 시간 직전까지 진행한다.
+        bool changed = fever.Advance(DecayDelaySeconds - 0.01f);
+
+        // 확인: 바뀌지 않았다고 알리고, 게이지는 20 그대로여야 한다.
+        Assert.That(changed, Is.False);
+        Assert.That(fever.Gauge, Is.EqualTo(20f));
+    }
+
+    [Test]
+    public void 감소_대기_뒤_1초가_지나면_초당_감소량만큼_줄어든다()
+    {
+        // 준비: 게이지 20을 만들고 감소 대기 시간만큼 진행한다.
+        Fever fever = CreateFeverWithGauge(20);
+        fever.Advance(DecayDelaySeconds);
+        Assert.That(fever.Gauge, Is.EqualTo(20f));
+
+        // 실행: 1초 더 진행한다.
+        bool changed = fever.Advance(1f);
+
+        // 확인: 바뀌었다고 알리고, 게이지는 20 - 10 = 10이어야 한다.
+        Assert.That(changed, Is.True);
+        Assert.That(fever.Gauge, Is.EqualTo(20f - DecayPerSecond).Within(1e-4f));
+    }
+
+    [Test]
+    public void 감소하다_0에_닿으면_0에서_멈춘다()
+    {
+        // 준비: 게이지 5를 만든다.
+        Fever fever = CreateFeverWithGauge(5);
+
+        // 실행: 3초 진행한다.
+        fever.Advance(3f);
+
+        // 확인: 게이지는 0이고 음수가 아니어야 한다.
+        Assert.That(fever.Gauge, Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void 게이지가_0이_된_뒤에_더_진행하면_바뀌지_않았다고_알린다()
+    {
+        // 준비: 게이지 5를 만들고 3초 진행해 0으로 만든다.
+        Fever fever = CreateFeverWithGauge(5);
+        fever.Advance(3f);
+
+        // 실행: 1초 더 진행한다.
+        bool changed = fever.Advance(1f);
+
+        // 확인: 바뀌지 않았다고 알리고, 게이지는 0 그대로여야 한다.
+        Assert.That(changed, Is.False);
+        Assert.That(fever.Gauge, Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void 감소_대기_시간_안에_다시_등록하면_대기를_처음부터_다시_잰다()
+    {
+        // 준비: 게이지 20을 만들고 대기 시간 안(0.9초)만큼 진행한다.
+        Fever fever = CreateFeverWithGauge(20);
+        fever.Advance(0.9f);
+
+        // 실행: 다시 등록하고 0.9초 더 진행한다.
+        fever.RegisterManualHit();
+        fever.Advance(0.9f);
+
+        // 확인: 대기가 처음부터 다시 시작되어 게이지는 21 그대로여야 한다.
+        Assert.That(fever.Gauge, Is.EqualTo(21f));
+    }
+
+    [Test]
+    public void 큰_경과_시간을_한_번에_넘기면_대기_시간을_뺀_만큼만_줄어든다()
+    {
+        // 준비: 게이지 20을 만든다.
+        Fever fever = CreateFeverWithGauge(20);
+
+        // 실행: 2초를 한 번에 넘긴다.
+        fever.Advance(2f);
+
+        // 확인: 대기 1초를 뺀 1초분만 줄어 10이어야 한다.
+        Assert.That(fever.Gauge, Is.EqualTo(20f - DecayPerSecond).Within(1e-4f));
+    }
+
+    [Test]
+    public void 피버_중에는_감소_규칙이_적용되지_않는다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateFeverWithGauge(RequiredClickCount);
+
+        // 실행: 지속 시간의 절반(5초)만큼 진행한다.
+        fever.Advance(DurationSeconds / 2f);
+
+        // 확인: 비율 0.5, 피버 중이고, 게이지는 피버 시작 때의 50 그대로여야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0.5f).Within(1e-6f));
+        Assert.That(fever.IsActive, Is.True);
+        Assert.That(fever.Gauge, Is.EqualTo((float)RequiredClickCount));
+    }
+
+    [Test]
+    public void 피버가_끝난_뒤_다시_모으면_감소_규칙이_적용된다()
+    {
+        // 준비: 피버를 시작했다가 끝내고, 세 번 등록해 게이지 3을 만든다.
+        Fever fever = CreateFeverWithGauge(RequiredClickCount);
+        fever.Advance(DurationSeconds);
+        for (int i = 0; i < 3; i++)
+            fever.RegisterManualHit();
+        Assert.That(fever.Gauge, Is.EqualTo(3f));
+
+        // 실행: 2초 진행한다.
+        fever.Advance(2f);
+
+        // 확인: 대기 1초 뒤 1초분이 줄어 0이어야 한다.
+        Assert.That(fever.Gauge, Is.EqualTo(0f));
     }
 
     private static FeverSpec CreateSpec(int requiredClickCount = RequiredClickCount, float multiplier = Multiplier,
