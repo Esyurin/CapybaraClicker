@@ -3,7 +3,7 @@ using System.Globalization;
 using NUnit.Framework;
 using UnityEngine;
 
-// 피버 엔티티가 정해 둔 규칙대로 게이지를 모으고 피버를 시작하는지 확인하는 테스트.
+// 피버 엔티티가 정해 둔 규칙대로 게이지를 모으고, 피버를 시작하고 끝내는지 확인하는 테스트.
 public class FeverTests
 {
     private const int RequiredClickCount = 50;
@@ -118,6 +118,94 @@ public class FeverTests
 
         // 실행과 확인: 그 값으로 만들면 ArgumentException이 나야 한다.
         Assert.Throws<ArgumentException>(() => new Fever(spec));
+    }
+
+    [Test]
+    public void 피버_시작_직후_비율은_1이다()
+    {
+        // 준비와 실행: 필요 클릭 수만큼 등록해 피버를 시작한다.
+        Fever fever = CreateFeverWithGauge(RequiredClickCount);
+
+        // 확인: 남은 시간이 지속 시간 그대로라 비율이 1이어야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void 지속_시간_절반만큼_진행하면_비율은_0_5이고_아직_피버_중이다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateFeverWithGauge(RequiredClickCount);
+
+        // 실행: 지속 시간의 절반만큼 진행한다.
+        bool changed = fever.Advance(DurationSeconds / 2f);
+
+        // 확인: 바뀌었다고 알리고, 비율 0.5, 피버 중, 배수 3이어야 한다.
+        Assert.That(changed, Is.True);
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0.5f).Within(1e-6f));
+        Assert.That(fever.IsActive, Is.True);
+        Assert.That(fever.Multiplier, Is.EqualTo(Multiplier));
+    }
+
+    [Test]
+    public void 지속_시간만큼_진행하면_피버가_끝나고_게이지는_0이다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateFeverWithGauge(RequiredClickCount);
+
+        // 실행: 지속 시간만큼 진행한다.
+        bool changed = fever.Advance(DurationSeconds);
+
+        // 확인: 바뀌었다고 알리고, 피버 아님, 게이지 0, 배수 1, 비율 0이어야 한다.
+        Assert.That(changed, Is.True);
+        Assert.That(fever.IsActive, Is.False);
+        Assert.That(fever.Gauge, Is.EqualTo(0f));
+        Assert.That(fever.Multiplier, Is.EqualTo(1f));
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void 남은_시간보다_큰_경과_시간을_한_번에_넘겨도_피버가_끝난다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateFeverWithGauge(RequiredClickCount);
+
+        // 실행: 지속 시간의 세 배를 한 번에 넘긴다.
+        fever.Advance(DurationSeconds * 3f);
+
+        // 확인: 피버가 끝나고 게이지는 0이어야 한다.
+        Assert.That(fever.IsActive, Is.False);
+        Assert.That(fever.Gauge, Is.EqualTo(0f));
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void 피버가_끝난_뒤_한_번_등록하면_게이지는_1이다()
+    {
+        // 준비: 피버를 시작했다가 지속 시간만큼 진행해 끝낸다.
+        Fever fever = CreateFeverWithGauge(RequiredClickCount);
+        fever.Advance(DurationSeconds);
+
+        // 실행: 수동 타격을 한 번 등록한다.
+        fever.RegisterManualHit();
+
+        // 확인: 게이지 1, 배수 1이어야 한다.
+        Assert.That(fever.Gauge, Is.EqualTo(1f));
+        Assert.That(fever.Multiplier, Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void 게이지_0인_모으는_중에_진행하면_상태가_바뀌지_않는다()
+    {
+        // 준비: 처음 상태의 피버를 만든다.
+        Fever fever = new Fever(CreateSpec());
+
+        // 실행: 1초 진행한다.
+        bool changed = fever.Advance(1f);
+
+        // 확인: 바뀌지 않았다고 알리고, 게이지 0, 피버 아님이어야 한다.
+        Assert.That(changed, Is.False);
+        Assert.That(fever.Gauge, Is.EqualTo(0f));
+        Assert.That(fever.IsActive, Is.False);
     }
 
     private static FeverSpec CreateSpec(int requiredClickCount = RequiredClickCount, float multiplier = Multiplier,

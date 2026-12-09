@@ -1,15 +1,16 @@
 using System;
 
-// 수동 타격으로 게이지를 모으고, 필요 클릭 수에 닿으면 피버를 시작하는 엔티티
+// 수동 타격으로 게이지를 모으고, 필요 클릭 수에 닿으면 피버를 시작하며, 지속 시간이 지나면 피버를 끝내는 엔티티
 public class Fever
 {
     private readonly FeverSpec _spec;
+    private float _remainingSeconds;
 
     public float Gauge { get; private set; }
     public bool IsActive { get; private set; }
 
     public float Multiplier => IsActive ? _spec.Multiplier : 1f;
-    public float GaugeRatio => IsActive ? 1f : Gauge / _spec.RequiredClickCount;
+    public float GaugeRatio => IsActive ? _remainingSeconds / _spec.DurationSeconds : Gauge / _spec.RequiredClickCount;
 
     public Fever(FeverSpec spec)
     {
@@ -50,11 +51,35 @@ public class Fever
         // 게이지를 1 올린다
         Gauge++;
 
-        // 필요 클릭 수에 닿으면 피버를 시작한다
+        // 필요 클릭 수에 닿으면 피버를 시작하고, 남은 시간을 지속 시간으로 둔다
         if (Gauge >= _spec.RequiredClickCount)
+        {
             IsActive = true;
+            _remainingSeconds = _spec.DurationSeconds;
+        }
 
         // 게이지가 바뀌었음을 알린다
+        return true;
+    }
+
+    public bool Advance(float deltaSeconds)
+    {
+        // 피버가 아니면 바뀌는 것이 없다
+        if (!IsActive)
+            return false;
+
+        // 남은 시간에서 경과 시간을 뺀다
+        _remainingSeconds -= deltaSeconds;
+
+        // 남은 시간이 다 되면 피버를 끝내고 게이지를 0으로 되돌린다. 큰 경과 시간도 한 번에 끝난다(ADR-003)
+        if (_remainingSeconds <= 0f)
+        {
+            IsActive = false;
+            Gauge = 0f;
+            _remainingSeconds = 0f;
+        }
+
+        // 피버 중에는 비율이 매 프레임 바뀌므로 바뀐 것으로 알린다
         return true;
     }
 }
