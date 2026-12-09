@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// 누름 위치에 UI가 없을 때만 카피바라를 찾아 ClickInfo를 만들어 Hit에 넘기는 입력 클래스
+// 누름 위치에 UI가 없을 때만 카피바라를 찾아, 피버 배수를 반영한 ClickInfo를 Hit에 넘기고 피버에 타격을 등록하는 입력 클래스
 public class Clicker : MonoBehaviour
 {
     private Camera _mainCamera;
@@ -40,9 +40,15 @@ public class Clicker : MonoBehaviour
         if (!hitCollider.TryGetComponent(out Capybara capybara))
             return;
 
-        // 클릭 파워, 누른 월드 좌표, 수동 클릭으로 ClickInfo를 만든다
-        ClickInfo clickInfo = new ClickInfo(UpgradeManager.Instance.ClickPower, worldPosition, ClickType.Manual);
+        // 타격 전에 피버 배수를 읽어 대미지를 구한다. 게이지를 채운 타격은 아직 1배다(ADR-001)
+        double damage = UpgradeManager.Instance.ClickPower * FeverManager.Instance.Multiplier;
+
+        // 대미지, 누른 월드 좌표, 수동 클릭으로 ClickInfo를 만들어 카피바라를 때린다
+        ClickInfo clickInfo = new ClickInfo(damage, worldPosition, ClickType.Manual);
         capybara.Hit(clickInfo);
+
+        // 타격 뒤에 피버에 수동 타격 1회를 등록한다
+        FeverManager.Instance.RegisterManualHit();
     }
 
     private bool IsPointerOverUi(Vector2 screenPosition)
