@@ -5,8 +5,13 @@ public class ClaimAttendanceUseCase
 {
     public bool CanExecute()
     {
+        // 출석 상태가 없으면(받는 중·쓸 수 없음) 받을 수 없다
+        IReadOnlyAttendance attendance = AttendanceManager.Instance.Get();
+        if (attendance == null)
+            return false;
+
         // 받을 칸이 있을 때만 받을 수 있다
-        return AttendanceManager.Instance.Get().HasClaimable;
+        return attendance.HasClaimable;
     }
 
     public bool Execute()

@@ -1,0 +1,7 @@
+CsvHelper 34.1.0 (lib/netstandard2.1)
+
+License: MS-PL OR Apache-2.0
+https://licenses.nuget.org/MS-PL%20OR%20Apache-2.0
+
+Project: https://joshclose.github.io/CsvHelper/
+Package: https://www.nuget.org/packages/CsvHelper/34.1.0

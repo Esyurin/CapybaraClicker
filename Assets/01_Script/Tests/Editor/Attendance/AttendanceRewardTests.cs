@@ -20,6 +20,19 @@ public class AttendanceRewardTests
     }
 
     [Test]
+    public void 생성자로_젬_5를_넣으면_new_Currency_CurrencyType_Gem_5_와_같은_값을_돌려준다()
+    {
+        // 준비: 생성자로 젬 5 보상 한 줄을 만든다.
+        AttendanceReward reward = new AttendanceReward(CurrencyType.Gem, 5);
+
+        // 실행: 보상 재화를 읽는다.
+        Currency currency = reward.Reward;
+
+        // 확인: 젬 5와 같아야 한다.
+        Assert.That(currency, Is.EqualTo(new Currency(CurrencyType.Gem, 5)));
+    }
+
+    [Test]
     public void 금액이_마이너스_1인_줄이면_ArgumentOutOfRangeException을_던진다()
     {
         // 준비: 금액이 -1인 보상 한 줄을 만든다.

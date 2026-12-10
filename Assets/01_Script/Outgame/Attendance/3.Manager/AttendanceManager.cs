@@ -11,7 +11,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     private const string LoginSceneName = "LoginScene";
     private const float PeriodicCheckIntervalSeconds = 30f;
 
-    [SerializeField] private AttendanceRewardTableSO _rewardTable;
+    [SerializeField] private string _rewardTableUrl = "http://127.0.0.1:8000/tables/attendance";
 
     private IAttendanceRepository _repository;
     private IDateProvider _dateProvider;
@@ -22,6 +22,8 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 하루 넘기기로 늘리는 날짜 오프셋(일). 저장하지 않는다
     private int _debugDayOffset;
 #endif
+
+    public AttendanceAvailability Availability { get; private set; }
 
     public event Action<IReadOnlyAttendance> OnAttendanceChanged;
     public event Action OnPopupRequested;
@@ -41,27 +43,19 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         _repository = new PlayerPrefsAttendanceRepository(email);
         _dateProvider = new DeviceDateProvider();
 
-        // 테이블이 비었거나 7줄이 아니면 시작할 수 없다
-        ValidateRewardTable();
-
-        // 저장값을 불러와 깨진 값을 맞춘 출석 상태를 만든다
-        _attendance = Attendance.Restore(_rewardTable.Rewards, _repository.Load());
+        // 출석 상태는 서버에서 보상을 받은 뒤에 만든다. 그때까지는 받는 중(Loading)이다
     }
 
     private void Start()
     {
-        // 로그인 화면으로 돌아가는 중이면 판정하지 않는다
-        if (_attendance == null)
+        // 로그인 화면으로 돌아가는 중(저장소 없음)이면 받지 않는다
+        if (_repository == null)
             return;
 
-        // 진입 규칙으로 판정한다
-        CheckInOnEnter();
-
-        // 이 매니저에는 처음 포커스 콜백이 오지 않으므로 지금 포커스 값으로 채운다
-        _hasFocus = Application.isFocused;
-
-        // 진입 판정 뒤에 주기 확인을 시작한다(ADR-09)
-        StartCoroutine(RunPeriodicCheck());
+        // 받는 중으로 두고, 서버에서 보상 CSV를 받는 코루틴을 시작한다
+        Availability = AttendanceAvailability.Loading;
+        ServerAttendanceRewardLoader loader = new ServerAttendanceRewardLoader(_rewardTableUrl);
+        StartCoroutine(loader.Load(HandleRewardsLoaded, HandleRewardsLoadFailed));
     }
 
     private void OnApplicationFocus(bool hasFocus)
@@ -200,15 +194,27 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         SaveAndNotify();
     }
 
-    private void ValidateRewardTable()
+    private void HandleRewardsLoaded(IReadOnlyList<AttendanceReward> rewards)
     {
-        // 테이블 칸이 비어 있으면 만들 수 없다
-        if (_rewardTable == null)
-            throw new InvalidOperationException($"{name}: AttendanceRewardTable이 비어 있습니다.");
+        // 저장값을 불러와, 받은 보상 7줄로 깨진 값을 맞춘 출석 상태를 만든다
+        _attendance = Attendance.Restore(rewards, _repository.Load());
+        Availability = AttendanceAvailability.Ready;
 
-        // 보상은 하루에 한 줄씩 7줄이어야 한다
-        if (_rewardTable.Rewards == null || _rewardTable.Rewards.Count != Attendance.DayCount)
-            throw new InvalidOperationException($"{_rewardTable.name}: 출석 보상은 {Attendance.DayCount}줄이어야 합니다. (지금 줄 수: {_rewardTable.Rewards?.Count ?? 0})");
+        // 진입 규칙으로 판정한다
+        CheckInOnEnter();
+
+        // 이 매니저에는 처음 포커스 콜백이 오지 않을 수 있으므로 지금 포커스 값으로 채운다
+        _hasFocus = Application.isFocused;
+
+        // 진입 판정 뒤에 주기 확인을 시작한다(ADR-09)
+        StartCoroutine(RunPeriodicCheck());
+    }
+
+    private void HandleRewardsLoadFailed(string reason)
+    {
+        // 이번 씬에서는 출석을 쓸 수 없게 한다. 저장소에는 아무것도 쓰지 않는다
+        Availability = AttendanceAvailability.Unavailable;
+        Debug.LogWarning($"{name}: 출석 보상을 받지 못해 이번 씬에서는 출석을 쓸 수 없습니다: {reason}");
     }
 
     private void SaveAndNotify()

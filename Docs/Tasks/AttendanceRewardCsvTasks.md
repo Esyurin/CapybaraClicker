@@ -23,7 +23,7 @@ Draft
 
 | ID | Slice | Dependencies | Status |
 | --- | --- | --- | --- |
-| VS-001 | 서버 CSV 보상으로 출석이 동작한다 | - | Pending |
+| VS-001 | 서버 CSV 보상으로 출석이 동작한다 | - | Done |
 | VS-002 | 보상을 못 받으면 출석 버튼이 안내를 보여 준다 | VS-001 | Pending |
 | VS-003 | 표기가 조금 달라도 CSV를 읽는다 | VS-001 | Pending |
 
@@ -68,18 +68,18 @@ VS-002와 VS-003은 서로 의존하지 않는다. 구현 순서는 VS-001 → V
   - 빈 줄, 다른 열, 열 순서, 공백, BOM 없음, LF 허용 (VS-003)
 
 **Implementation Tasks**
-- [ ] T-001. CsvHelper 설치 (ADR-001)
+- [x] T-001. CsvHelper 설치 (ADR-001)
   - nuget.org에서 CsvHelper 최신 안정판 `.nupkg`를 받아 `lib/netstandard2.1/CsvHelper.dll`과 라이선스 파일을 `Assets/Plugins/CsvHelper/`에 넣는다. 설치한 버전을 이 문서 Pending Decisions 아래 「설치 기록」에 적는다.
   - DLL Import Settings는 기본값(Any Platform, Auto Reference)을 쓴다.
   - 확인할 것:
     - 컴파일 오류가 없다.
     - 다른 DLL이 더 필요하지 않다. 필요하면 멈추고 보고한다.
     - `dotnet format` 검사가 통과한다.
-- [ ] T-002. `AttendanceReward`에 코드용 생성자 추가
+- [x] T-002. `AttendanceReward`에 코드용 생성자 추가
   - 수정 파일 `Assets/01_Script/Outgame/Attendance/4.Domain/AttendanceReward.cs`
   - 종류와 금액을 받는 생성자를 더한다. 기존 직렬화 필드는 남긴다. 기존 테스트가 `JsonUtility`로 값을 채우므로, 매개변수 없는 생성자도 남긴다.
   - 클래스 주석의 "Inspector에서 넣고"를 실제 출처(서버 CSV)에 맞게 고친다.
-- [ ] T-003. `AttendanceRewardCsvParser`: 지금 형식 읽기와 엄격한 검사
+- [x] T-003. `AttendanceRewardCsvParser`: 지금 형식 읽기와 엄격한 검사
   - 새 파일 `Assets/01_Script/Outgame/Attendance/5.Repository/AttendanceRewardCsvParser.cs` (순수 C#, Unity API 없음)
   - 입력: CSV 문자열
   - 출력: 성공이면 1~7일차 순서의 보상 7줄, 실패면 어긴 규칙을 담은 이유 문자열. 결과 묶음 형태(반환값과 `out`, 또는 작은 결과 타입)는 구현 때 정한다. 예외를 밖으로 던지지 않는다.
@@ -100,7 +100,7 @@ VS-002와 VS-003은 서로 의존하지 않는다. 구현 순서는 VS-001 → V
     - `amount`가 `-1`, `abc`, 빈칸, `NaN`, `Infinity` → 실패(EC-006)
     - 빈 문자열, 머리글만 → 실패
     - 실패 이유 문자열에 어긴 규칙과 줄 번호가 들어 있다(NFR-004)
-- [ ] T-004. `ServerAttendanceRewardLoader`: 받기
+- [x] T-004. `ServerAttendanceRewardLoader`: 받기
   - 새 파일 `Assets/01_Script/Outgame/Attendance/5.Repository/ServerAttendanceRewardLoader.cs`
   - 주소를 받아 `UnityWebRequest.Get`을 보내는 코루틴을 제공한다.
     - 제한 시간은 5초(`const`)다(NFR-002).
@@ -111,7 +111,7 @@ VS-002와 VS-003은 서로 의존하지 않는다. 구현 순서는 VS-001 → V
     - 성공 → 본문을 T-003 파서에 넘긴다. 파서가 실패하면 종류 「형식 오류」와 이유
     - 파서가 성공하면 보상 7줄을 넘긴다.
   - 주소가 비어 있으면 요청을 보내지 않고 실패로 넘긴다.
-- [ ] T-005. `AttendanceManager`: Loading → Ready/Unavailable 흐름 (ADR-002)
+- [x] T-005. `AttendanceManager`: Loading → Ready/Unavailable 흐름 (ADR-002)
   - 수정 파일 `Assets/01_Script/Outgame/Attendance/3.Manager/AttendanceManager.cs`
   - 필드:
     - `_rewardTable`(SO)과 `ValidateRewardTable`을 지운다.
@@ -132,15 +132,15 @@ VS-002와 VS-003은 서로 의존하지 않는다. 구현 순서는 VS-001 → V
     - 저장소에 쓰지 않는다(FR-008).
   - 복귀 판정, 디버그 메뉴, `TryClaim`은 `_attendance`가 null이면 아무것도 하지 않는 기존 가드를 쓴다.
     - `TryClaim`에는 가드가 없으므로 더한다. null이면 빈 목록과 `false`를 돌려준다.
-- [ ] T-006. `Get()`이 null일 때 견디기
+- [x] T-006. `Get()`이 null일 때 견디기
   - 수정 파일 `Assets/01_Script/Outgame/Attendance/2.UseCase/ClaimAttendanceUseCase.cs`: `CanExecute`는 `Get()`이 null이면 `false`다.
   - `UI_AttendancePopup.Open`은 이미 null을 견딘다. 확인만 한다.
-- [ ] T-007. SO 삭제와 씬 정리 (FR-009)
+- [x] T-007. SO 삭제와 씬 정리 (FR-009)
   - 에디터에서 `Assets/07_Data/AttendanceRewardTable.asset`을 지운다.
   - `Assets/01_Script/Outgame/Attendance/4.Domain/AttendanceRewardTableSO.cs`를 지운다.
   - GameScene의 `AttendanceManager` Inspector에서 Missing 참조가 없고, 주소 칸에 기본값이 들어 있는지 본다. 씬을 저장한다.
   - `.meta`도 함께 지워졌는지 본다.
-- [ ] T-008. VS-001 Play 확인
+- [x] T-008. VS-001 Play 확인
   - 확인 전에 할 것:
     - `capybara-server`를 켠다(`uv run main.py`, 127.0.0.1:8000).
     - 에디터에서 `http://127.0.0.1:8000/tables/attendance`로 요청을 보내, 「Allow downloads over HTTP: Not Allowed」에 막히는지 본다(PD-02).
@@ -338,7 +338,9 @@ VS-002와 VS-003은 서로 의존하지 않는다. 구현 순서는 VS-001 → V
 
 ### 설치 기록
 
-- CsvHelper 버전: (T-001에서 적는다)
+- CsvHelper 버전: 34.1.0 (`lib/netstandard2.1`, MS-PL OR Apache-2.0)
+- System.Runtime.CompilerServices.Unsafe: 6.0.0 (`lib/netstandard2.0`, 어셈블리 버전 6.0.0.0, MIT). CsvHelper가 머리글을 읽을 때 이 어셈블리를 찾는데 Unity에는 없어서 함께 넣었다.
+- PD-02 확인 결과: 에디터에서 `http://127.0.0.1:8000` 요청이 막히지 않아 「Allow downloads over HTTP」는 바꾸지 않았다.
 
 ## Final Verification
 
