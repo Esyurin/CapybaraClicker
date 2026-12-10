@@ -114,6 +114,79 @@ public class AttendanceRewardCsvParserTests
         AssertFails(csv, "CSV 형식");
     }
 
+    [Test]
+    public void BOM이_없고_LF에_끝_줄바꿈이_있어도_성공하고_값이_같다()
+    {
+        // 준비: BOM을 빼고 줄바꿈을 LF로 바꾼 뒤 끝에 줄바꿈을 하나 더 둔다.
+        string csv = ServerCsv.TrimStart('\uFEFF').Replace("\r\n", "\n") + "\n";
+
+        // 실행과 확인: 지금 서버 CSV와 같은 값으로 성공해야 한다.
+        AssertSameAsServer(csv);
+    }
+
+    [Test]
+    public void 데이터_사이와_끝에_빈_줄이_있어도_성공하고_값이_같다()
+    {
+        // 준비: 3일차 줄 앞과 마지막 줄 뒤에 빈 줄을 넣는다.
+        string csv = ServerCsv.Replace("\r\n3,", "\r\n\r\n3,") + "\r\n\r\n";
+
+        // 실행과 확인: 지금 서버 CSV와 같은 값으로 성공해야 한다.
+        AssertSameAsServer(csv);
+    }
+
+    [Test]
+    public void 다른_열이_섞여_있어도_무시하고_성공한다()
+    {
+        // 준비: day와 type 사이에 note 열을 넣는다.
+        string csv = "day,note,type,amount\r\n1,a,Gold,100\r\n2,b,Gold,100\r\n3,c,Gem,5\r\n4,d,Gold,100\r\n5,e,Gold,100\r\n6,f,Gem,5\r\n7,g,Gem,100";
+
+        // 실행과 확인: 지금 서버 CSV와 같은 값으로 성공해야 한다.
+        AssertSameAsServer(csv);
+    }
+
+    [Test]
+    public void 열_순서가_달라도_머리글_이름으로_읽어_성공한다()
+    {
+        // 준비: 열을 amount,type,day 순서로 둔다.
+        string csv = "amount,type,day\r\n100,Gold,1\r\n100,Gold,2\r\n5,Gem,3\r\n100,Gold,4\r\n100,Gold,5\r\n5,Gem,6\r\n100,Gem,7";
+
+        // 실행과 확인: 지금 서버 CSV와 같은 값으로 성공해야 한다.
+        AssertSameAsServer(csv);
+    }
+
+    [Test]
+    public void 값과_머리글의_앞뒤_공백은_지우고_읽는다()
+    {
+        // 준비: 머리글 type과 3일차 값 앞뒤에 공백을 넣는다.
+        string csv = ServerCsv.Replace("day,type,amount", "day, type ,amount").Replace("3,Gem,5", " 3 , Gem , 5 ");
+
+        // 실행과 확인: 지금 서버 CSV와 같은 값으로 성공해야 한다.
+        AssertSameAsServer(csv);
+    }
+
+    [TestCase("day,type", "amount")]
+    [TestCase("type,amount", "day")]
+    public void 필수_열이_없으면_실패하고_이유에_빠진_열_이름이_있다(string header, string missing)
+    {
+        // 준비: 빠진 열 없이 남은 열만으로 7줄을 만든다.
+        string csv = header;
+        for (int day = 1; day <= 7; day++)
+            csv += "\r\n" + (missing == "amount" ? $"{day},Gold" : "Gold,100");
+
+        // 실행과 확인: 실패하고 이유에 빠진 열 이름이 있어야 한다.
+        AssertFails(csv, $"'{missing}'");
+    }
+
+    [Test]
+    public void 머리글은_대소문자를_구분한다()
+    {
+        // 준비: 머리글 day를 Day로 쓴다.
+        string csv = ServerCsv.Replace("day,type,amount", "Day,type,amount");
+
+        // 실행과 확인: 실패하고 이유에 day가 있어야 한다.
+        AssertFails(csv, "'day'");
+    }
+
     private static string BuildCsv(int replacedDay, string replacedRow)
     {
         // 1~7일차 골드 100 CSV에서 한 줄만 바꾼다
@@ -122,6 +195,15 @@ public class AttendanceRewardCsvParserTests
             csv += "\r\n" + (day == replacedDay ? replacedRow : $"{day},Gold,100");
 
         return csv;
+    }
+
+    private static void AssertSameAsServer(string csv)
+    {
+        // 읽어서 성공하고, 값이 지금 서버 CSV를 읽은 값과 같은지 확인한다
+        AttendanceRewardCsvParser.TryParse(ServerCsv, out IReadOnlyList<AttendanceReward> expected, out _);
+        bool isParsed = AttendanceRewardCsvParser.TryParse(csv, out IReadOnlyList<AttendanceReward> rewards, out string error);
+        Assert.That(isParsed, Is.True, error);
+        Assert.That(ToCurrencies(rewards), Is.EqualTo(ToCurrencies(expected)));
     }
 
     private static string AssertFails(string csv, string expectedInError)
