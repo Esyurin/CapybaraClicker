@@ -27,6 +27,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     public event Action<IReadOnlyAttendance> OnAttendanceChanged;
     public event Action OnPopupRequested;
+    public event Action OnUnavailableNoticeRequested;
 
     protected override void OnAwake()
     {
@@ -94,8 +95,18 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     public void RequestPopup()
     {
-        // HUD 버튼처럼 언제든 팝업을 열고 싶을 때 같은 팝업 요청 이벤트를 낸다(스펙 4.2)
-        OnPopupRequested?.Invoke();
+        // 가용 상태에 따라 하나만 한다. 받는 중(Loading)이면 아무것도 하지 않는다(EC-016)
+        switch (Availability)
+        {
+            case AttendanceAvailability.Ready:
+                // 쓸 수 있으면 지금처럼 팝업 요청 이벤트를 낸다(스펙 4.2)
+                OnPopupRequested?.Invoke();
+                break;
+            case AttendanceAvailability.Unavailable:
+                // 쓸 수 없으면 실패 안내 요청 이벤트를 낸다(FR-007)
+                OnUnavailableNoticeRequested?.Invoke();
+                break;
+        }
     }
 
 #if UNITY_EDITOR

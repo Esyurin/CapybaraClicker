@@ -24,7 +24,7 @@ Draft
 | ID | Slice | Dependencies | Status |
 | --- | --- | --- | --- |
 | VS-001 | 서버 CSV 보상으로 출석이 동작한다 | - | Done |
-| VS-002 | 보상을 못 받으면 출석 버튼이 안내를 보여 준다 | VS-001 | Pending |
+| VS-002 | 보상을 못 받으면 출석 버튼이 안내를 보여 준다 | VS-001 | Done |
 | VS-003 | 표기가 조금 달라도 CSV를 읽는다 | VS-001 | Pending |
 
 VS-002와 VS-003은 서로 의존하지 않는다. 구현 순서는 VS-001 → VS-002 → VS-003으로 한다. 플레이어에게 보이는 실패 처리가 표기 허용보다 위험이 크기 때문이다.
@@ -202,13 +202,13 @@ VS-002와 VS-003은 서로 의존하지 않는다. 구현 순서는 VS-001 → V
 - **제외:** 다시 받기 (Spec에서 제외)
 
 **Implementation Tasks**
-- [ ] T-009. 매니저의 팝업 요청 분기
+- [x] T-009. 매니저의 팝업 요청 분기
   - 수정 파일 `AttendanceManager.cs`의 `RequestPopup`:
     - Ready → 지금처럼 `OnPopupRequested`
     - Unavailable → 새 이벤트 `OnUnavailableNoticeRequested`
     - Loading → 아무것도 하지 않는다(EC-016).
   - `UI_AttendanceButton`은 고치지 않는다. 지금처럼 `RequestPopup`만 부른다.
-- [ ] T-010. 실패 안내 UI
+- [x] T-010. 실패 안내 UI
   - 새 파일 `Assets/01_Script/UI/Attendance/UI_AttendanceNotice.cs`
     - Inspector 칸: Canvas, 닫기 버튼
     - `Awake`에서 Canvas를 끄고 `OnUnavailableNoticeRequested`를 구독한다. `OnDestroy`에서 끊는다.
@@ -217,7 +217,7 @@ VS-002와 VS-003은 서로 의존하지 않는다. 구현 순서는 VS-001 → V
     - GameScene의 출석 UI 묶음 아래에 안내 창을 만든다. 구성은 배경, 안내 글(TextMeshPro, 「출석 정보를 불러오지 못했습니다.」), 닫기 버튼이다.
     - 세로 화면에서 배치를 확인한다. 코드로 UI를 만들지 않는다.
   - 출석 팝업과 따로 둔 작은 창이다. Unavailable에서 HUD 버튼을 눌렀을 때만 뜬다(PD-01).
-- [ ] T-011. VS-002 Play 확인
+- [x] T-011. VS-002 Play 확인
   - AC-004, AC-005: 서버를 끄고 들어와 버튼을 누르면 안내가 뜨고, 출석 팝업과 수령 버튼은 뜨지 않는다.
   - AC-006: 서버를 켜고 경로를 바꿔(예: `/tables/attendance2`) 404를 만든다. 또는 CSV를 6줄로 바꾼다. 결과는 AC-004·AC-005와 같다. 확인 뒤 원래대로 되돌린다.
   - AC-011:
