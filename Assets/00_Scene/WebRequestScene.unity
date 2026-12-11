@@ -1483,7 +1483,7 @@ RectTransform:
   m_GameObject: {fileID: 1054591984}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 90}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 369860794}
@@ -1883,6 +1883,9 @@ GameObject:
   - component: {fileID: 1483602183}
   - component: {fileID: 1483602182}
   - component: {fileID: 1483602185}
+  - component: {fileID: 1483602186}
+  - component: {fileID: 1483602187}
+  - component: {fileID: 1483602188}
   m_Layer: 0
   m_Name: WebRequestPractice
   m_TagString: Untagged
@@ -1897,7 +1900,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1483602181}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 989194e1d9b58e54683c9813ae3d14a7, type: 3}
   m_Name: 
@@ -1911,7 +1914,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1483602181}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c264c6a7839249c40918dd4744e13326, type: 3}
   m_Name: 
@@ -1939,16 +1942,49 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1483602181}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d5662ccebf7a4faf92e0187c9052062a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CalcRequestPractice
   _baseUrl: http://127.0.0.1:8000
-  _operation: add
-  _number1: 1
-  _number2: 2
-  _isCalculated: 0
+--- !u!114 &1483602186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1483602181}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2585787c263446e5a468f417fc9aa9f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UniTaskDelayPractice
+--- !u!114 &1483602187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1483602181}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30d593624ee44c1f87a21176d72c1766, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RewardRequestPractice
+  _url: http://127.0.0.1:8000/tables/attendance_reward
+--- !u!114 &1483602188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1483602181}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 350cb82020e61884a99676459fe9364d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ServerApiPractice
 --- !u!1 &1524982225
 GameObject:
   m_ObjectHideFlags: 0

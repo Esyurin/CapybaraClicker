@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,10 +26,10 @@ public class UI_Calculate : MonoBehaviour
 
     private void Start()
     {
-        _addButton.onClick.AddListener(() => Calculate(Add));
-        _subButton.onClick.AddListener(() => Calculate(Sub));
-        _mulButton.onClick.AddListener(() => Calculate(Mul));
-        _divButton.onClick.AddListener(() => Calculate(Div));
+        _addButton.onClick.AddListener(() => _ = Calculate(Add));
+        _subButton.onClick.AddListener(() => _ = Calculate(Sub));
+        _mulButton.onClick.AddListener(() => _ = Calculate(Mul));
+        _divButton.onClick.AddListener(() => _ = Calculate(Div));
     }
 
     private void OnDestroy()
@@ -38,7 +40,7 @@ public class UI_Calculate : MonoBehaviour
         _divButton.onClick.RemoveAllListeners();
     }
 
-    private void Calculate(string operation)
+    private async UniTask Calculate(string operation)
     {
         if (!int.TryParse(_number1.text, out int number1))
             return;
@@ -46,6 +48,13 @@ public class UI_Calculate : MonoBehaviour
         if (!int.TryParse(_number2.text, out int number2))
             return;
 
-        StartCoroutine(_practice.Calculate(number1, number2, operation, result => { _result.text = $"{result}"; }));
+        string result = await _practice.GetCalculateAsync(number1, number2, operation);
+        if (result == null)
+        {
+            _result.text = "계산하지 못했습니다";
+            return;
+        }
+
+        _result.text = result;
     }
 }
