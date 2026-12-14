@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement class="fact-row">
+        <ui:Label name="label" class="fact-label" />
+        <ui:VisualElement name="value" class="fact-value" />
+    </ui:VisualElement>
+</ui:UXML>

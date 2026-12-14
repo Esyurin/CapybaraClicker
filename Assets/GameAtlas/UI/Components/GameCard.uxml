@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="card" class="game-card">
+        <ui:VisualElement name="cover" class="game-card__cover" />
+        <ui:VisualElement class="game-card__body">
+            <ui:Label name="title" class="game-card__title" />
+            <ui:Label name="meta" class="game-card__meta" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="item" class="ws-item">
+        <ui:Label name="name" class="ws-item__name" />
+        <ui:Label name="count" class="ws-item__count" />
+        <ui:Button name="delete" text="삭제" class="button small ghost ws-item__delete" />
+    </ui:VisualElement>
+</ui:UXML>

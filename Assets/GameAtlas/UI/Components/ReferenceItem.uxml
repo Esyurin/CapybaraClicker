@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="item" class="ref-item">
+        <ui:VisualElement name="thumb" class="ref-item__thumb" />
+        <ui:VisualElement class="ref-item__body">
+            <ui:VisualElement class="ref-item__title-row">
+                <ui:Label name="badge" class="badge" />
+                <ui:Label name="title" class="ref-item__title" />
+            </ui:VisualElement>
+            <ui:Label name="meta" class="ref-item__meta" />
+            <ui:VisualElement class="ref-item__fields">
+                <ui:TextField name="memo" label="메모" class="ref-item__memo" />
+                <ui:TextField name="tags" label="태그" class="ref-item__tags" />
+            </ui:VisualElement>
+            <ui:VisualElement class="ref-item__actions">
+                <ui:Button name="save-notes" text="메모·태그 저장" class="button small" />
+                <ui:Button name="open" text="열기" class="button small" />
+                <ui:Button name="delete" text="삭제" class="button small danger" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

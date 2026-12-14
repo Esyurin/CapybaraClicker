@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="tile" class="image-tile">
+        <ui:VisualElement name="image" class="image-tile__image" />
+        <ui:VisualElement class="image-tile__bar">
+            <ui:Label name="badge" class="badge" />
+            <ui:Label name="caption" class="image-tile__caption" />
+            <ui:Button name="save" text="저장" class="button small" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
