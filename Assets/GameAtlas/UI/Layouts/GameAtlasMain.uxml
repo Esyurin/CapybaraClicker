@@ -49,10 +49,8 @@
                         <ui:Label name="explore-info" class="toolbar-info" />
                     </ui:VisualElement>
                     <ui:VisualElement style="flex-grow: 1;">
-                        <ui:ScrollView name="explore-scroll" class="grid-scroll">
-                            <ui:VisualElement name="explore-grid" class="card-grid" />
-                            <ui:Button name="explore-more" text="더 불러오기" class="button load-more" />
-                        </ui:ScrollView>
+                        <ui:ListView name="explore-list" class="grid-scroll" selection-type="None" virtualization-method="FixedHeight" fixed-item-height="330" />
+                        <ui:Button name="explore-more" text="다시 불러오기" class="button load-more" />
                         <ui:VisualElement name="explore-state" class="state-panel">
                             <ui:Label name="explore-state-title" class="state-title" />
                             <ui:Label name="explore-state-text" class="state-text" />

@@ -102,7 +102,15 @@
 
 /* 카드 그리드 */
 .grid-scroll { flex-grow: 1; }
-#explore-grid, #archive-grid { padding: 16px 0 0 16px; }
+#archive-grid { padding: 16px 0 0 16px; }
+/* Explore는 ListView가 줄 단위로 재활용한다. 줄 높이는 ExplorePresenter.RowHeight와 맞춘다 */
+.card-row { flex-direction: row; height: 330px; padding: 16px 0 0 16px; overflow: hidden; }
+.card-row > .game-card { margin-bottom: 0; }
+#explore-list .unity-collection-view__item:hover,
+#explore-list .unity-collection-view__item:focus,
+#explore-list .unity-collection-view__item:checked { background-color: rgba(0, 0, 0, 0); }
+/* 빈 결과·로딩은 explore-state 패널이 보여 주므로 ListView 기본 문구는 숨긴다 */
+#explore-list .unity-list-view__empty-label { display: none; }
 #ws-references > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { padding: 16px; }
 .card-grid { flex-direction: row; flex-wrap: wrap; }
 .game-card { width: 172px; margin: 0 14px 18px 0; border-radius: 6px; background-color: var(--surface); border-width: 1px; border-color: var(--surface); overflow: hidden; }
