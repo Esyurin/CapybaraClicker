@@ -41,8 +41,7 @@ public class ServerApiPractice : MonoBehaviour
             return null;
         }
 
-        // JsonUtility는 맨 바깥이 목록인 JSON을 읽지 못하므로 {"rewards": …}로 감싼다
-        string json = $"{{\"rewards\":{response.Body}}}";
+        string json = response.Body;
         return JsonUtility.FromJson<AttendanceRewardTable>(json);
     }
 }

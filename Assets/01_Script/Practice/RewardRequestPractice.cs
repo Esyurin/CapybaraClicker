@@ -21,8 +21,7 @@ public class RewardRequestPractice : MonoBehaviour
             return;
         }
 
-        string json = $"{{\"rewards\":{request.downloadHandler.text}}}";
-
+        string json = request.downloadHandler.text;
         AttendanceRewardTable table = JsonUtility.FromJson<AttendanceRewardTable>(json);
 
         foreach (AttendanceRewardDTO reward in table.rewards)
