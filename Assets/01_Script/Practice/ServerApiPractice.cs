@@ -1,11 +1,23 @@
-﻿using Cysharp.Threading.Tasks;
+﻿using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-// ServerApi로 출석 보상표를 받아 와, 돌려받은 표로 다음 일을 하는 연습 스크립트
 public class ServerApiPractice : MonoBehaviour
 {
     private async void Start()
     {
+        var parameters = new Dictionary<string, string>
+        {
+            { "number1", "1" },
+            { "number2", "2" },
+        };
+
+        ServerResponse sum = await ServerApi.GetAsync("/add", parameters);
+        if (sum.IsSuccess)
+        {
+            Debug.Log($"두 수의 합: {sum.Body}");
+        }
+
         // 보상표를 받아 올 때까지 기다리고, 받은 표를 돌려받는다
         AttendanceRewardTable table = await LoadRewardTableAsync();
 

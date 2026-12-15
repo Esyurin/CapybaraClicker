@@ -1,14 +1,11 @@
 ﻿using System;
-using System.Collections;
+using System.Collections.Generic;
 using System.Globalization;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class CalcRequestPractice : MonoBehaviour
 {
-    [SerializeField] private string _baseUrl = "http://127.0.0.1:8000";
-
     [Serializable]
     private class CalcResponse
     {
@@ -17,21 +14,17 @@ public class CalcRequestPractice : MonoBehaviour
 
     public async UniTask<string> GetCalculateAsync(int number1, int number2, string operation)
     {
-        string url = $"{_baseUrl}/{operation}?number1={number1}&number2={number2}";
-
-        using UnityWebRequest request = UnityWebRequest.Get(url);
-
-        try
+        var path = $"/{operation}";
+        var parameters = new Dictionary<string, string>
         {
-            await request.SendWebRequest();
-        }
-        catch (UnityWebRequestException)
-        {
-            Debug.LogError($"Could not calculate: {request.responseCode}, {request.downloadHandler.text}");
+            { "number1", number1.ToString() },
+            { "number2", number2.ToString() },
+        };
+
+        ServerResponse response = await ServerApi.GetAsync(path, parameters);
+        if (!response.IsSuccess)
             return null;
-        }
 
-        return JsonUtility.FromJson<CalcResponse>(request.downloadHandler.text).result
-            .ToString(CultureInfo.InvariantCulture);
+        return JsonUtility.FromJson<CalcResponse>(response.Body).result.ToString(CultureInfo.InvariantCulture);
     }
 }
