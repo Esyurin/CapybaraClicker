@@ -106,7 +106,7 @@ description: Unity/C# 프로젝트의 기능 요구사항을 기존 코드·기�
 ## 4. 문서 저장 규칙
 
 - 기본 경로:
-  - 기능의 Tasks 문서(`Docs/Tasks/<FeatureName>Tasks.md`)에 수직 슬라이스(VS)가 있으면 VS마다 그 VS가 하는 일을 이름으로 삼아 `Docs/Designs/<SystemName>/<VsName>Design.md` 형식으로 저장한다. 예: `Docs/Designs/FeverSystem/FeverStartDesign.md`(VS-001), `FeverTimeoutDesign.md`(VS-002). 문서 제목 끝에 Tasks의 VS ID를 `(VS-001)`처럼 그대로 붙인다.
+  - 기능의 Tasks 문서(`Docs/Tasks/<FeatureName>Tasks.md`)에 수직 슬라이스(VS)가 있으면 VS마다 `Docs/Designs/<SystemName>/<FeatureName>Design_VS001.md` 형식으로 저장한다. 번호는 Tasks의 VS ID를 세 자리로 그대로 쓴다. 문서 제목 끝에 Tasks의 VS ID를 `(VS-001)`처럼 그대로 붙인다.
   - VS가 없는 기능은 `Docs/Designs/<SystemName>/<FeatureName>Design.md`에 저장한다.
 - **VS 하나에 설계 문서 하나**를 작성한다. 여러 VS를 한 문서에 합치거나 한 VS를 여러 문서로 나누지 않는다.
   - VS 문서는 미리 한꺼번에 만들지 않는다. 다음에 구현할 VS의 문서만 작성하고, 이후 VS의 문서는 선행 VS의 구현이 끝난 뒤 실제 코드를 기준으로 작성한다.
