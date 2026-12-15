@@ -105,18 +105,28 @@ public class UI_Login : MonoBehaviour
         _loginButton.interactable = _logInOrRegisterUseCase.CanExecute(email, password);
     }
 
-    private void OnLoginButtonClicked()
+    private async void OnLoginButtonClicked()
     {
         // 이미 GameScene을 불러오는 중이면 무시한다.
         if (_isLoading)
             return;
 
-        // 두 칸의 글자를 유스케이스에 넘겨 가입이나 로그인을 한다.
-        AuthResult result = _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
+        // 답을 기다리는 동안 버튼을 다시 누르거나 입력 칸이 버튼을 다시 켜지 않게 한다.
+        _isLoading = true;
+        _loginButton.interactable = false;
 
-        // 실패하면 이유를 안내 글에 보여 주고 끝낸다.
+        // 두 칸의 글자를 유스케이스에 넘겨 가입이나 로그인을 하고, 답을 기다린다.
+        AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
+
+        // 기다리는 사이 Play를 멈추거나 씬이 바뀌어 화면이 사라졌으면 더 하지 않는다.
+        if (this == null)
+            return;
+
+        // 실패하면 로그인 버튼을 다시 켜고 이유를 안내 글에 보여 준다.
         if (!result.IsSuccess)
         {
+            _isLoading = false;
+            _loginButton.interactable = true;
             _messageText.text = GetFailMessage(result.FailReason);
             return;
         }
