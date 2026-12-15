@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -44,7 +45,7 @@ public static class ServerApi
         return GetAsync(path);
     }
 
-    public static async UniTask<ServerResponse> PostAsync(string path, string json)
+    public static async UniTask<ServerResponse> PostAsync(string path, string json, params long[] expectedStatusCodes)
     {
         string url = BaseUrl + path;
         using (UnityWebRequest request = UnityWebRequest.Post(url, json, "application/json"))
@@ -55,7 +56,8 @@ public static class ServerApi
             }
             catch (UnityWebRequestException exception)
             {
-                Debug.LogError($"서버 요청에 실패했습니다: {path}, {exception.Error}");
+                if (!expectedStatusCodes.Contains(request.responseCode))
+                    Debug.LogError($"서버 요청에 실패했습니다: {path}, {exception.Error}");
             }
 
             return new ServerResponse(request.responseCode, request.downloadHandler.text);

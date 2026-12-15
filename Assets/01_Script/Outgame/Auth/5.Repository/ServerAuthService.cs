@@ -6,17 +6,20 @@ public class ServerAuthService : IAuthService
     private const string RegisterPath = "/auth/register";
     private const string LoginPath = "/auth/login";
 
+    private const long EmailAlreadyExistsStatusCode = 400;
+    private const long InvalidCredentialsStatusCode = 401;
+
     public async UniTask<AuthResult> SignUp(Account account)
     {
         string json = ToRequestJson(account);
-        ServerResponse response = await ServerApi.PostAsync(RegisterPath, json);
+        ServerResponse response = await ServerApi.PostAsync(RegisterPath, json, EmailAlreadyExistsStatusCode);
         return ToSignUpResult(response.StatusCode);
     }
 
     public async UniTask<AuthResult> SignIn(Account account)
     {
         string json = ToRequestJson(account);
-        ServerResponse response = await ServerApi.PostAsync(LoginPath, json);
+        ServerResponse response = await ServerApi.PostAsync(LoginPath, json, InvalidCredentialsStatusCode);
         return ToSignInResult(response.StatusCode);
     }
 
@@ -30,7 +33,7 @@ public class ServerAuthService : IAuthService
         return statusCode switch
         {
             >= 200 and < 300 => AuthResult.Success(),
-            400 => AuthResult.Fail(AuthFailReason.EmailAlreadyExists),
+            EmailAlreadyExistsStatusCode => AuthResult.Fail(AuthFailReason.EmailAlreadyExists),
             _ => AuthResult.Fail(AuthFailReason.ServerUnreachable)
         };
     }
@@ -40,7 +43,7 @@ public class ServerAuthService : IAuthService
         return statusCode switch
         {
             >= 200 and < 300 => AuthResult.Success(),
-            401 => AuthResult.Fail(AuthFailReason.InvalidCredentials),
+            InvalidCredentialsStatusCode => AuthResult.Fail(AuthFailReason.InvalidCredentials),
             _ => AuthResult.Fail(AuthFailReason.ServerUnreachable)
         };
     }

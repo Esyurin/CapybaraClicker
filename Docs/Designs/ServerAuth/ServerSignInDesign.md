@@ -3,7 +3,7 @@
 - **설계 수준:** Level 2 (실행 흐름 중심 구현 가이드)
 - **근거 문서:** `Docs/Tasks/ServerAuthTasks.md` VS-001(T-001~T-007), `Docs/Specs/ServerAuthSpec.md`, `Docs/ADR/ServerAuth/002-ServerAuthFailReasons.md`, `Docs/ADR/ServerAuth/001-ExpectedStatusLogging.md`(제외 범위 근거)
 - **승인:** 2026-12-15
-- **다음 설계:** VS-002 (예상된 인증 실패의 Console 오류 없애기). VS-001 구현이 끝난 뒤 실제 코드를 기준으로 작성한다.
+- **다음 설계:** [VS-002 예상된 인증 실패의 Console 오류 없애기](ExpectedFailureLoggingDesign.md)
 
 ## 1. 기능 개요 및 요구사항
 
