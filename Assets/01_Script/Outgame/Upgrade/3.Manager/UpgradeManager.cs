@@ -30,8 +30,8 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             return;
         }
 
-        // 로그인한 이메일로 계정 전용 저장소를 만든다
-        _repository = new PlayerPrefsUpgradeRepository(email);
+        // 로그인할 때 서버에서 받아 둔 진행 데이터 저장소를 쓴다
+        _repository = PlayerDataManager.Instance.UpgradeRepository;
 
         // 저장된 레벨로 업그레이드를 만든다
         LoadUpgrades();
