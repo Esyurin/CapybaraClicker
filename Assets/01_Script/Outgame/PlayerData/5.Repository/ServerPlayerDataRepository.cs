@@ -7,14 +7,17 @@ using UnityEngine;
 // 진행 데이터를 메모리에 담아 두고 재화와 업그레이드 저장소 역할을 함께 하며, 바뀔 때마다 서버에 통째로 저장하는 저장소
 public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 {
+    // 진행 데이터 로드 한 번이 응답을 기다리는 최대 시간(초)
+    private const int LoadTimeoutSeconds = 5;
+
     private PlayerData _data = new PlayerData();
 
     public async UniTask LoadAsync()
     {
-        // 서버에 저장한 진행 데이터를 읽는다
-        ServerResponse response = await ServerApi.GetAsync("/player");
+        // 서버에 저장한 진행 데이터를 읽는다. 응답은 5초까지만 기다리고, 실패 로그는 로드 유스케이스가 남기므로 공용 GET은 오류를 남기지 않는다
+        ServerResponse response = await ServerApi.GetAsync("/player", timeoutSeconds: LoadTimeoutSeconds, logError: false);
 
-        // 불러오기에 실패하면 게임을 시작하지 않는다. 빈 데이터로 시작하면 서버의 진행 데이터를 덮어쓴다
+        // 불러오기에 실패하면 게임을 시작하지 않는다. 빈 데이터로 시작하면 서버의 진행 데이터를 덮어쓴다. 시간 초과면 상태 코드가 0이다
         if (!response.IsSuccess)
             throw new InvalidOperationException($"진행 데이터를 불러오지 못했습니다. ({response.StatusCode})");
 

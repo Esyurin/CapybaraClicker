@@ -2,7 +2,7 @@
 
 ## Status
 
-Draft
+Done
 
 ## References
 
@@ -29,7 +29,7 @@ Draft
 | VS-001 | 로그인부터 데이터 로드까지 로그인 화면을 막고 "불러오는 중"을 보인다 | - | Done |
 | VS-002 | 데이터 로드가 실패하면 1·2·4초 간격으로 3번 다시 시도하고 횟수를 보인다 | VS-001, ADR-001 | Done |
 | VS-003 | 재시도까지 모두 실패하면 재시작 팝업을 띄우고 LoginScene을 다시 연다 | VS-002 | Done |
-| VS-004 | 서버가 답하지 않으면 5초 뒤 실패로 보고, Console에 경고 3번·오류 1번만 남긴다 | VS-002, ADR-002 | Pending |
+| VS-004 | 서버가 답하지 않으면 5초 뒤 실패로 보고, Console에 경고 3번·오류 1번만 남긴다 | VS-002, ADR-002 | Done |
 
 - ADR-001·ADR-002는 2026-12-16에 승인되었다. 막힌 슬라이스는 없다.
 - VS-003과 VS-004는 서로 의존하지 않는다. VS-002 뒤에 어느 쪽을 먼저 해도 된다.
@@ -288,23 +288,23 @@ Draft
 - 제외: 인증(POST)의 대기 시간(Spec Out of Scope)
 
 **Implementation Tasks**
-- [ ] T-018. `Core/Server/ServerApi.cs`의 `GetAsync(string path)`에 선택 인자를 더한다(ADR-002).
+- [x] T-018. `Core/Server/ServerApi.cs`의 `GetAsync(string path)`에 선택 인자를 더한다(ADR-002).
   - `int timeoutSeconds = 0`: 0보다 크면 `request.timeout`에 넣는다.
   - `bool logError = true`: false면 `catch`에서 `Debug.LogError`를 남기지 않는다.
   - 시간 초과도 지금처럼 `ServerResponse`(상태 코드 0)로 돌려준다.
   - `GetAsync(path, parameters)` 오버로드는 기본값으로 부르므로 동작이 그대로다.
-- [ ] T-019. `ServerPlayerDataRepository.LoadAsync`가 `GetAsync("/player", timeoutSeconds: 5, logError: false)`로 부르게 한다. 5는 const로 둔다.
-- [ ] T-020. `LoadPlayerDataUseCase`의 실패 로그를 나눈다(FR-013).
+- [x] T-019. `ServerPlayerDataRepository.LoadAsync`가 `GetAsync("/player", timeoutSeconds: 5, logError: false)`로 부르게 한다. 5는 const로 둔다.
+- [x] T-020. `LoadPlayerDataUseCase`의 실패 로그를 나눈다(FR-013).
   - `IsFinalFailure`가 false인 실패: `Debug.LogWarning`
   - 마지막 실패: `Debug.LogError` 1번
-- [ ] T-021. 시간 초과 동작을 확인한다(ADR-002에서 확인하지 않은 사실).
+- [x] T-021. 시간 초과 동작을 확인한다(ADR-002에서 확인하지 않은 사실).
   - 연결은 받고 답하지 않는 상대(예: 응답을 늦게 주는 로컬 테스트 서버나 프록시)에 대해 약 5초 뒤 상태 코드 0으로 돌아오는지 본다.
   - 방법이 마땅치 않으면 서버 코드를 고치지 않는 범위에서 사용자와 정한다.
-- [ ] T-022. Play 모드에서 확인한다.
+- [x] T-022. Play 모드에서 확인한다.
   - 응답 없는 서버: 각 시도가 약 5초, 약 27초 안에 팝업이 뜬다(AC-012).
   - AC-004 시나리오: Console에 경고 3번, 오류 1번(팝업이 뜰 때)만 있다. AC-005 시나리오: 오류가 없다(AC-013).
   - 서버를 끄고 계산(`CalcRequestPractice`)이나 출석 보상표 요청을 한다: 지금처럼 오류가 남는다. `ServerAuthSpec` AC-001~AC-004를 다시 돈다(AC-014).
-- [ ] T-023. EditMode 테스트를 모두 돌려 회귀가 없는지 본다. 린트와 컴파일을 확인한다.
+- [x] T-023. EditMode 테스트를 모두 돌려 회귀가 없는지 본다. 린트와 컴파일을 확인한다.
 
 **Acceptance Criteria**
 - AC-012, AC-013, AC-014를 만족한다.
@@ -315,6 +315,16 @@ Draft
 **Definition of Done**
 - T-018~T-023 완료
 - `GetAsync`의 기존 호출이 하나도 바뀌지 않았다.
+
+**결과 (2026-12-16)**
+- 설계: `Docs/Designs/PlayerData/PlayerDataLoadRetryDesign_VS004.md`
+- Lint 통과, 컴파일 오류 없음, EditMode 테스트 161개 모두 통과.
+- 설계 문서의 시나리오 T-1~T-10과 T-1b를 모두 통과했다. 진짜 서버를 8001 포트에, 로컬 프록시를 8000 포트에 띄워 재현했다.
+  - 응답 없음(`hang`): 각 시도가 5.0초 뒤 상태 코드 0으로 실패했다. 요청은 0·6.0·13.0·22.0초에 나갔고, 27.1초에 팝업이 떴다(AC-012). `ServerApi.GetAsync("/player", 5)`를 직접 부르면 5.01초 뒤 상태 코드 0과 "Request timeout" 오류가 남는다(T-021, ADR-002에서 확인하지 않았던 사실을 확인).
+  - 계속 500·깨진 JSON·응답 없음: 경고 3번과 오류 1번만 남고, `ServerApi`의 오류는 없다. 첫 요청만 실패: 경고 1번 뒤 GameScene. 정상: 로드 관련 경고·오류 없음(AC-013).
+  - 서버를 끄고 `/add`와 `/tables/attendance_reward`를 부르면 지금처럼 오류가 남는다. `ServerAuthSpec` AC-001~AC-004(새 계정, 같은 계정, 틀린 비밀번호, 서버 꺼짐)가 그대로다(AC-014).
+- 첫 검증에서 T-10이 기대와 달랐다. Play를 멈춘 뒤에도 에디터에서 요청이 계속 살아 있다가 5초 뒤 시간 초과로 끝나, 유스케이스가 "1번째 시도 실패" 경고를 1번 남겼다. 실패를 잡은 곳에서 먼저 취소 여부를 보고, 취소되었으면 로그 없이 취소 예외로 빠져나가게 고쳤다(`LoadPlayerDataUseCase`, 1줄). 다시 돌려 경고·예외·추가 요청이 없음을 확인했고, T-3·T-4로 회귀가 없음을 확인했다. 이 단계는 설계 문서 3장 흐름 3과 4.3절에 반영했다.
+- 이번 VS와 관계없는 기존 문제: `AttendanceManager`가 `/tables/attendance`를 부르는데 서버 경로는 `/tables/attendance_reward`라서 GameScene을 열 때마다 404 경고가 남는다. 손대지 않았다.
 
 ## Requirements Traceability
 
@@ -347,10 +357,9 @@ Draft
 
 - **PD-001. 재시도 중 점 애니메이션** → 해결(2026-12-16, 대안 A). 재시도 글 뒤에도 점을 붙인다("다시 시도하는 중 (1/3)..."). Spec FR-002, FR-006, NFR-001 문구를 이에 맞게 고쳤다. 영향: VS-002 T-009, AC-010.
 - **ADR-001, ADR-002** → 2026-12-16 승인(Accepted).
+- **응답 실패를 재현하는 방법** → 해결(2026-12-16). 서버 코드를 고치지 않고, 진짜 서버를 8001 포트에 두고 그 앞 8000 포트에 로컬 프록시(프로젝트 밖)를 띄워 500·깨진 JSON·무응답·첫 요청만 실패를 만들었다. 영향: VS-002 T-011, VS-004 T-021·T-022.
 
-남은 결정:
-
-- **응답 실패를 재현하는 방법**(차단 요소 아님): 서버 코드를 고치지 않고 500·깨진 JSON·무응답을 만들 방법을 정해야 한다. 서버 끄기로는 상태 코드 0만 재현된다. 영향: VS-002 T-011, VS-004 T-021·T-022.
+남은 결정: 없음.
 
 ## Final Verification
 

@@ -17,6 +17,9 @@ public class LoadPlayerDataUseCase
 
         while (true)
         {
+            // 이번 실패가 마지막 실패인지. 실패 처리 밖에서도 쓰므로 시도 전에 둔다.
+            bool isFinalFailure;
+
             try
             {
                 // 진행 데이터를 한 번 불러온다. 성공하면 바로 끝낸다.
@@ -25,13 +28,22 @@ public class LoadPlayerDataUseCase
             }
             catch (InvalidOperationException exception)
             {
-                // 실패한 시도 수를 늘리고, 몇 번째 시도가 왜 실패했는지 남긴다.
+                // 기다리는 동안 취소되었으면 실패를 남기지 않고 취소 예외로 빠져나간다.
+                cancellationToken.ThrowIfCancellationRequested();
+
+                // 실패한 시도 수를 늘리고, 마지막 실패인지 정책에 묻는다.
                 failedAttemptCount++;
-                Debug.LogWarning($"진행 데이터 불러오기 {failedAttemptCount}번째 시도 실패: {exception.Message}");
+                isFinalFailure = _retryPolicy.IsFinalFailure(failedAttemptCount);
+
+                // 마지막 실패만 오류로, 그 전의 실패는 다시 시도할 것이므로 경고로 남긴다.
+                if (isFinalFailure)
+                    Debug.LogError($"진행 데이터 불러오기 {failedAttemptCount}번째 시도 실패(마지막): {exception.Message}");
+                else
+                    Debug.LogWarning($"진행 데이터 불러오기 {failedAttemptCount}번째 시도 실패: {exception.Message}");
             }
 
             // 정해 둔 횟수를 모두 실패했으면 더 시도하지 않는다.
-            if (_retryPolicy.IsFinalFailure(failedAttemptCount))
+            if (isFinalFailure)
                 return false;
 
             // 기다리기 시작할 때 몇 번째 재시도인지 알린다.

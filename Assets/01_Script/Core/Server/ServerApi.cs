@@ -12,11 +12,17 @@ public static class ServerApi
     private const string BaseUrl = "http://127.0.0.1:8000";
 
     // GET 요청을 보내고, 답이 오면 상태 코드와 본문을 돌려준다
-    public static async UniTask<ServerResponse> GetAsync(string path)
+    // timeoutSeconds: 응답을 기다리는 최대 시간(초). 0이면 제한이 없다
+    // logError: false면 실패해도 오류를 남기지 않는다. 이때는 부르는 쪽이 직접 로그를 남긴다
+    public static async UniTask<ServerResponse> GetAsync(string path, int timeoutSeconds = 0, bool logError = true)
     {
         // 주소로 GET 요청을 만든다. using이 끝나면 요청이 잡고 있던 메모리를 돌려준다
         using (UnityWebRequest request = UnityWebRequest.Get(BaseUrl + path))
         {
+            // 대기 시간을 정했으면 그 시간이 지나도 답이 없을 때 요청을 끊는다. 이때 상태 코드는 0이다
+            if (timeoutSeconds > 0)
+                request.timeout = timeoutSeconds;
+
             try
             {
                 // 요청을 보내고 답이 올 때까지 기다린다. 그동안 게임은 멈추지 않는다
@@ -24,7 +30,9 @@ public static class ServerApi
             }
             catch (UnityWebRequestException exception)
             {
-                Debug.LogError($"서버 요청에 실패했습니다: {path}, {exception.Error}");
+                // 오류를 남기기로 했을 때만 실패를 오류로 남긴다
+                if (logError)
+                    Debug.LogError($"서버 요청에 실패했습니다: {path}, {exception.Error}");
             }
 
             // 상태 코드와 본문을 돌려준다. 서버에 닿지 못했으면 상태 코드가 0이다
