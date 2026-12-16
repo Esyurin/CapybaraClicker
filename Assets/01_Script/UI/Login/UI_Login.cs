@@ -14,6 +14,15 @@ public class UI_Login : MonoBehaviour
     // 비동기 로딩은 0.9에서 멈추고 씬 활성화를 기다린다.
     private const float LoadReadyProgress = 0.9f;
 
+    // 처리 중 글의 앞부분. 뒤에 점이 0~3개 붙는다.
+    private const string BusyBaseText = "불러오는 중";
+
+    // 점이 하나씩 늘어나는 간격(초).
+    private const float BusyDotInterval = 0.5f;
+
+    // 점은 최대 3개까지 붙고, 그다음 0개로 돌아간다.
+    private const int MaxBusyDots = 3;
+
     [Header("패널")]
     [SerializeField] private GameObject _loginPanel;
     [SerializeField] private GameObject _loadingPanel;
@@ -32,6 +41,11 @@ public class UI_Login : MonoBehaviour
     [Header("버튼")]
     [SerializeField] private Button _loginButton;
 
+    [Header("처리 중")]
+    [SerializeField] private GameObject _busyOverlay;
+    [SerializeField] private TextMeshProUGUI _busyText;
+    [SerializeField] private CanvasGroup _loginPanelGroup;
+
     // 로그인 버튼 한 번으로 가입과 로그인을 처리하는 유스케이스.
     private readonly LogInOrRegisterUseCase _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
 
@@ -41,6 +55,9 @@ public class UI_Login : MonoBehaviour
 
     // GameScene을 불러오는 중인지. 두 번 불러오지 않게 막는다.
     private bool _isLoading;
+
+    // 돌고 있는 점 애니메이션. 돌지 않으면 null이다.
+    private Coroutine _busyDotsRoutine;
 
     private void Start()
     {
@@ -116,6 +133,9 @@ public class UI_Login : MonoBehaviour
         _isLoading = true;
         _loginButton.interactable = false;
 
+        // 로그인 화면을 잠그고 처리 중 표시를 켠다.
+        SetBusy(true);
+
         // 두 칸의 글자를 유스케이스에 넘겨 가입이나 로그인을 하고, 답을 기다린다.
         AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
 
@@ -123,9 +143,10 @@ public class UI_Login : MonoBehaviour
         if (this == null)
             return;
 
-        // 실패하면 로그인 버튼을 다시 켜고 이유를 안내 글에 보여 준다.
+        // 실패하면 잠금을 풀고, 로그인 버튼을 다시 켜고, 이유를 안내 글에 보여 준다.
         if (!result.IsSuccess)
         {
+            SetBusy(false);
             _isLoading = false;
             _loginButton.interactable = true;
             _messageText.text = GetFailMessage(result.FailReason);
@@ -145,6 +166,13 @@ public class UI_Login : MonoBehaviour
         catch (InvalidOperationException exception)
         {
             Debug.LogWarning(exception.Message);
+
+            // 기다리는 사이 Play를 멈추거나 화면이 사라졌으면 더 하지 않는다.
+            if (this == null)
+                return;
+
+            // 잠금을 풀고 로그인 버튼을 다시 켜서 다시 시도할 수 있게 한다.
+            SetBusy(false);
             _isLoading = false;
             _loginButton.interactable = true;
             _messageText.text = "진행 데이터를 불러오지 못했습니다.";
@@ -168,6 +196,9 @@ public class UI_Login : MonoBehaviour
         // 로그인 패널을 끄고 로딩 패널을 켠다.
         _loginPanel.SetActive(false);
         _loadingPanel.SetActive(true);
+
+        // 로딩 패널로 바뀌었으니 덮개를 끄고 점 애니메이션을 멈춘다.
+        SetBusy(false);
         SetProgress(0f);
 
         // GameScene을 비동기로 불러오되, 100%를 보일 때까지 활성화를 미룬다.
@@ -185,6 +216,44 @@ public class UI_Login : MonoBehaviour
         SetProgress(1f);
         yield return null;
         operation.allowSceneActivation = true;
+    }
+
+    private void SetBusy(bool isBusy)
+    {
+        // 처리 중이면 덮개를 켜고, 아니면 끈다.
+        _busyOverlay.SetActive(isBusy);
+
+        // 처리 중에는 로그인 패널의 입력 칸·버튼·링크가 키보드 입력과 포커스도 받지 않게 한다.
+        _loginPanelGroup.interactable = !isBusy;
+
+        // 처리 중으로 바꾸면 점 애니메이션을 시작해 기억해 둔다.
+        if (isBusy)
+        {
+            _busyDotsRoutine = StartCoroutine(BusyDotsRoutine());
+            return;
+        }
+
+        // 처리 중을 풀면 돌던 점 애니메이션을 멈추고 비운다.
+        StopCoroutine(_busyDotsRoutine);
+        _busyDotsRoutine = null;
+    }
+
+    private IEnumerator BusyDotsRoutine()
+    {
+        // 점 0개부터 시작한다.
+        int dotCount = 0;
+
+        while (true)
+        {
+            // 「불러오는 중..」처럼 기준 글 뒤에 지금 개수만큼 점을 붙인다.
+            _busyText.text = BusyBaseText + new string('.', dotCount);
+
+            // 시간 배율과 상관없이 실제 시간으로 기다린다.
+            yield return new WaitForSecondsRealtime(BusyDotInterval);
+
+            // 점을 하나 늘리고, 최대 개수를 넘으면 0개로 돌린다.
+            dotCount = dotCount >= MaxBusyDots ? 0 : dotCount + 1;
+        }
     }
 
     private void SetProgress(float progress)
