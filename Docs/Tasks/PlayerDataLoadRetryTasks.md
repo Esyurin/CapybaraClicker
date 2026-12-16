@@ -27,7 +27,7 @@ Draft
 | ID | Slice | Dependencies | Status |
 | --- | --- | --- | --- |
 | VS-001 | 로그인부터 데이터 로드까지 로그인 화면을 막고 "불러오는 중"을 보인다 | - | Done |
-| VS-002 | 데이터 로드가 실패하면 1·2·4초 간격으로 3번 다시 시도하고 횟수를 보인다 | VS-001, ADR-001 | Pending |
+| VS-002 | 데이터 로드가 실패하면 1·2·4초 간격으로 3번 다시 시도하고 횟수를 보인다 | VS-001, ADR-001 | Done |
 | VS-003 | 재시도까지 모두 실패하면 재시작 팝업을 띄우고 LoginScene을 다시 연다 | VS-002 | Pending |
 | VS-004 | 서버가 답하지 않으면 5초 뒤 실패로 보고, Console에 경고 3번·오류 1번만 남긴다 | VS-002, ADR-002 | Pending |
 
@@ -130,20 +130,20 @@ Draft
 - 제외: 팝업(VS-003), 5초 제한과 로그 수준(VS-004). 이 슬라이스까지는 실패마다 `ServerApi`가 오류를 남긴다.
 
 **Implementation Tasks**
-- [ ] T-005. `Outgame/PlayerData/4.Domain/PlayerDataLoadRetryPolicy.cs`를 만든다(ADR-001).
+- [x] T-005. `Outgame/PlayerData/4.Domain/PlayerDataLoadRetryPolicy.cs`를 만든다(ADR-001).
   - 순수 C# 클래스이고 Unity API를 쓰지 않는다.
   - `MaxRetryCount` = 3 (const)
   - `GetDelayBeforeRetry(int retryNumber)`: 1 → 1초, 2 → 2초, 3 → 4초를 `TimeSpan`으로 돌려준다. 1~3 밖이면 `ArgumentOutOfRangeException`을 던진다.
   - `IsFinalFailure(int failedAttemptCount)`: 실패한 시도 수가 `MaxRetryCount + 1`(4) 이상이면 true다. VS-004의 로그 수준에도 쓴다.
-- [ ] T-006. `Tests/Editor/PlayerData/PlayerDataLoadRetryPolicyTests.cs`에 EditMode 테스트를 만든다.
+- [x] T-006. `Tests/Editor/PlayerData/PlayerDataLoadRetryPolicyTests.cs`에 EditMode 테스트를 만든다.
   - 재시도 1·2·3의 대기가 1·2·4초다.
   - 0, 4, -1은 예외를 던진다.
   - `IsFinalFailure`: 1·2·3은 false, 4는 true다.
-- [ ] T-007. `Outgame/PlayerData/5.Repository/ServerPlayerDataRepository.cs`의 `LoadAsync`에서 실패 모양을 통일한다.
+- [x] T-007. `Outgame/PlayerData/5.Repository/ServerPlayerDataRepository.cs`의 `LoadAsync`에서 실패 모양을 통일한다.
   - `JsonConvert.DeserializeObject`가 `JsonException`을 던지면 `InvalidOperationException`으로 바꿔 던진다(원래 예외는 내부 예외로 넘긴다).
   - 결과가 null이면(본문 "null"이나 빈 글) `InvalidOperationException`을 던진다.
   - 성공해서 빈 진행 데이터(`{}`)를 받은 것은 실패가 아니다(EC-009). 지금 동작을 유지한다.
-- [ ] T-008. `Outgame/PlayerData/2.UseCase/LoadPlayerDataUseCase.cs`를 만든다(ADR-001).
+- [x] T-008. `Outgame/PlayerData/2.UseCase/LoadPlayerDataUseCase.cs`를 만든다(ADR-001).
   - 일반 클래스. `PlayerDataLoadRetryPolicy`를 필드로 갖는다.
   - `UniTask<bool> Execute(Action<int> onRetry, CancellationToken cancellationToken)`
     - 반복: `PlayerDataManager.Instance.LoadAsync()`를 기다리고, 성공하면 true를 돌려준다.
@@ -151,21 +151,21 @@ Draft
     - 아니면 다음 재시도 번호로 `onRetry(n)`을 먼저 부르고, `UniTask.Delay(GetDelayBeforeRetry(n), cancellationToken: ...)`로 기다린 뒤 다시 시도한다.
     - 취소되면 `OperationCanceledException`이 그대로 나간다. 호출 쪽이 처리한다.
   - 이 슬라이스에서는 실패 로그를 `Debug.LogWarning` 한 줄(시도 번호와 메시지)로 둔다. 수준 구분은 VS-004에서 한다.
-- [ ] T-009. `UI/Login/UI_Login.cs`의 로드 부분을 유스케이스로 바꾼다.
+- [x] T-009. `UI/Login/UI_Login.cs`의 로드 부분을 유스케이스로 바꾼다.
   - `PlayerDataManager.Instance.LoadAsync()` 직접 호출과 그 `try/catch`를 지우고, `LoadPlayerDataUseCase.Execute`를 부른다.
   - `onRetry`: `BusyText`의 기준 글을 "다시 시도하는 중 (n/3)"으로 바꾼다. 점 애니메이션은 멈추지 않고 이 글 뒤에도 그대로 붙는다(예: "다시 시도하는 중 (1/3)..."). PD-001 결정(2026-12-16)이다.
   - 취소 토큰은 `this.GetCancellationTokenOnDestroy()`를 쓴다. `OperationCanceledException`을 잡으면 아무것도 하지 않고 끝낸다(EC-005). 기다린 뒤의 `this == null` 확인은 그대로 둔다.
   - false면(이 슬라이스의 임시 동작) `SetBusy(false)` 후 지금처럼 "진행 데이터를 불러오지 못했습니다."를 보이고 버튼을 되돌린다. VS-003에서 팝업으로 바꾼다.
   - true일 때만 `LoadGameSceneRoutine`을 시작한다(FR-010).
-- [ ] T-010. EditMode 테스트를 돌려 모두 통과시킨다(`4.Domain`이 바뀌었으므로 필수). 실패하면 테스트를 고치지 않고 원인을 보고한다.
-- [ ] T-011. Play 모드에서 확인한다.
+- [x] T-010. EditMode 테스트를 돌려 모두 통과시킨다(`4.Domain`이 바뀌었으므로 필수). 실패하면 테스트를 고치지 않고 원인을 보고한다.
+- [x] T-011. Play 모드에서 확인한다.
   - 정상 서버: 재시도 글 없이 GameScene이 열리고 저장해 둔 재화·업그레이드가 보인다(AC-003).
   - 서버에서 `/player`가 500을 돌려주게 하거나, 인증 직후 서버를 끈다: (1/3)→(2/3)→(3/3) 순서와 1·2·4초 간격, 요청 4번(서버 로그)을 확인한다(AC-004, NFR-002).
   - 첫 요청만 실패하게 한다(예: 실패 직후 서버를 다시 켠다): GameScene이 열린다(AC-005).
   - 깨진 JSON을 돌려주게 한다: 같은 경로로 재시도한다(AC-015).
   - 재시도 대기 중에 Play를 멈춘다: Console에 예외가 없다(EC-005).
   - 서버 응답을 바꾸는 방법은 서버 코드를 고치지 않고 정한다(Spec Out of Scope). 예: 서버를 끄고 켜기, 로컬 프록시. 방법이 없으면 사용자와 정한다.
-- [ ] T-012. 린트와 컴파일을 확인한다.
+- [x] T-012. 린트와 컴파일을 확인한다.
 
 **Acceptance Criteria**
 - AC-003, AC-004, AC-005, AC-015를 만족한다.
@@ -180,6 +180,16 @@ Draft
 - T-005~T-012 완료
 - VS-001의 잠금·덮개 동작이 그대로다.
 - 임시 동작(마지막 실패 뒤 로그인 화면 복귀)이 VS-003의 할 일로 남아 있음을 확인한다.
+
+**결과 (2026-12-16)**
+- 설계: `Docs/Designs/PlayerData/PlayerDataLoadRetryDesign_VS002.md`
+- Lint 통과, 컴파일 오류 없음, EditMode 테스트 모두 통과(새 재시도 정책 테스트 10건 포함).
+- 설계 문서의 Play 모드 시나리오 P-1~P-7(P-1b, P-5b 포함)을 모두 통과했다. VS-001처럼 진짜 서버를 8001 포트에, 로컬 프록시를 8000 포트에 띄워 재현했다. 프록시 모드는 `pass`, `fail500`, `fail-once`, `badjson`, `fail-then-hang`이다.
+  - 계속 500: 요청 4번이 0, +1, +2, +4초 간격으로 나가고, 글이 (1/3)→(2/3)→(3/3)으로 바뀌는 동안 점이 계속 움직인다. 로그인 화면으로 돌아오고 오류 4건·경고 4건이 남는다.
+  - 첫 요청만 실패: 약 1초 뒤 GameScene이 열린다. 깨진 JSON: 같은 경로로 재시도하고 오류 0건·"읽지 못했다" 경고 4건이 남는다.
+  - 재시도 대기 중 Play 중지(P-5)와 응답을 기다리는 중 Play 중지(P-5b): 예외가 없고 요청이 더 나가지 않는다. P-5는 도구 응답이 느려 계획한 두 번째 대기가 아니라 세 번째(4초) 대기 중에 멈췄다.
+- T-008과 다른 점: 재시도 대기는 시간 배율을 무시하는 실제 시간으로 기다린다(설계 문서에 기록).
+- 아직 남은 임시 동작: 마지막 실패 뒤 로그인 화면으로 돌아온다. VS-003(T-014)에서 팝업으로 바꾼다.
 
 ---
 

@@ -18,8 +18,23 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
         if (!response.IsSuccess)
             throw new InvalidOperationException($"진행 데이터를 불러오지 못했습니다. ({response.StatusCode})");
 
-        // 받은 JSON을 진행 데이터로 바꿔 담는다
-        _data = JsonConvert.DeserializeObject<PlayerData>(response.Body);
+        // 받은 JSON을 진행 데이터로 바꾼다. 깨진 JSON이면 다른 실패와 같은 예외로 알린다
+        PlayerData data;
+        try
+        {
+            data = JsonConvert.DeserializeObject<PlayerData>(response.Body);
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidOperationException($"진행 데이터를 읽지 못했습니다. ({exception.Message})", exception);
+        }
+
+        // 본문이 "null"이거나 비어 있으면 빈 데이터로 시작하지 않는다
+        if (data == null)
+            throw new InvalidOperationException("진행 데이터가 비어 있습니다.");
+
+        // 제대로 읽은 진행 데이터만 담는다
+        _data = data;
     }
 
     private async UniTask SendAsync()

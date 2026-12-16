@@ -8,8 +8,8 @@
 
 | VS | 문서 | 상태 |
 | --- | --- | --- |
-| VS-001 로그인부터 데이터 로드까지 로그인 화면을 막고 "불러오는 중"을 보인다 | [PlayerDataLoadRetryDesign_VS001.md](PlayerDataLoadRetryDesign_VS001.md) | 작성됨 |
-| VS-002 데이터 로드가 실패하면 1·2·4초 간격으로 3번 다시 시도하고 횟수를 보인다 | VS-001 구현 뒤 작성 | - |
+| VS-001 로그인부터 데이터 로드까지 로그인 화면을 막고 "불러오는 중"을 보인다 | [PlayerDataLoadRetryDesign_VS001.md](PlayerDataLoadRetryDesign_VS001.md) | 구현됨 (`3aae925`) |
+| VS-002 데이터 로드가 실패하면 1·2·4초 간격으로 3번 다시 시도하고 횟수를 보인다 | [PlayerDataLoadRetryDesign_VS002.md](PlayerDataLoadRetryDesign_VS002.md) | 구현됨 |
 | VS-003 재시도까지 모두 실패하면 재시작 팝업을 띄우고 LoginScene을 다시 연다 | VS-002 구현 뒤 작성 | - |
 | VS-004 서버가 답하지 않으면 5초 뒤 실패로 보고, Console에 경고 3번·오류 1번만 남긴다 | VS-002 구현 뒤 작성 | - |
 

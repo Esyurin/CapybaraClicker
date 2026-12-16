@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -14,7 +15,7 @@ public class UI_Login : MonoBehaviour
     // 비동기 로딩은 0.9에서 멈추고 씬 활성화를 기다린다.
     private const float LoadReadyProgress = 0.9f;
 
-    // 처리 중 글의 앞부분. 뒤에 점이 0~3개 붙는다.
+    // 처리 중으로 바뀔 때 처음 보이는 글의 앞부분. 뒤에 점이 0~3개 붙는다.
     private const string BusyBaseText = "불러오는 중";
 
     // 점이 하나씩 늘어나는 간격(초).
@@ -22,6 +23,9 @@ public class UI_Login : MonoBehaviour
 
     // 점은 최대 3개까지 붙고, 그다음 0개로 돌아간다.
     private const int MaxBusyDots = 3;
+
+    // 재시도를 기다리는 동안 보이는 글의 앞부분. {0}은 몇 번째 재시도인지, {1}은 최대 재시도 횟수다.
+    private const string RetryBaseTextFormat = "다시 시도하는 중 ({0}/{1})";
 
     [Header("패널")]
     [SerializeField] private GameObject _loginPanel;
@@ -49,6 +53,9 @@ public class UI_Login : MonoBehaviour
     // 로그인 버튼 한 번으로 가입과 로그인을 처리하는 유스케이스.
     private readonly LogInOrRegisterUseCase _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
 
+    // 진행 데이터 로드를 정책대로 다시 시도하는 유스케이스.
+    private readonly LoadPlayerDataUseCase _loadPlayerDataUseCase = new LoadPlayerDataUseCase();
+
     // 글자를 칠 때마다 틀린 곳을 알려 줄 이메일·비밀번호 명세.
     private readonly ISpecification<string> _emailRule = new EmailSpecification();
     private readonly ISpecification<string> _passwordRule = new PasswordSpecification();
@@ -58,6 +65,12 @@ public class UI_Login : MonoBehaviour
 
     // 돌고 있는 점 애니메이션. 돌지 않으면 null이다.
     private Coroutine _busyDotsRoutine;
+
+    // 지금 처리 중 글의 앞부분. 처음엔 「불러오는 중」, 재시도하면 「다시 시도하는 중 (n/3)」이다.
+    private string _busyBaseText;
+
+    // 지금 앞부분 뒤에 붙는 점 개수(0~3).
+    private int _busyDotCount;
 
     private void Start()
     {
@@ -158,30 +171,31 @@ public class UI_Login : MonoBehaviour
         _messageText.text = message;
         Debug.Log(message);
 
-        // GameScene을 열기 전에 서버에서 진행 데이터를 받는다. 실패하면 로그인 화면에 남는다.
+        // GameScene을 열기 전에 서버에서 진행 데이터를 받는다. 실패하면 정책대로 기다렸다가 다시 시도하고, 재시도할 때마다 처리 중 글을 바꾼다.
+        bool loaded;
         try
         {
-            await PlayerDataManager.Instance.LoadAsync();
+            loaded = await _loadPlayerDataUseCase.Execute(ShowRetry, this.GetCancellationTokenOnDestroy());
         }
-        catch (InvalidOperationException exception)
+        catch (OperationCanceledException)
         {
-            Debug.LogWarning(exception.Message);
-
-            // 기다리는 사이 Play를 멈추거나 화면이 사라졌으면 더 하지 않는다.
-            if (this == null)
-                return;
-
-            // 잠금을 풀고 로그인 버튼을 다시 켜서 다시 시도할 수 있게 한다.
-            SetBusy(false);
-            _isLoading = false;
-            _loginButton.interactable = true;
-            _messageText.text = "진행 데이터를 불러오지 못했습니다.";
+            // 재시도를 기다리는 사이 Play를 멈추거나 화면이 사라져 대기가 취소되면 조용히 끝낸다.
             return;
         }
 
         // 기다리는 사이 Play를 멈추거나 화면이 사라졌으면 더 하지 않는다.
         if (this == null)
             return;
+
+        // 모든 시도가 실패하면 잠금을 풀고 로그인 버튼을 다시 켜서 다시 시도할 수 있게 한다.
+        if (!loaded)
+        {
+            SetBusy(false);
+            _isLoading = false;
+            _loginButton.interactable = true;
+            _messageText.text = "진행 데이터를 불러오지 못했습니다.";
+            return;
+        }
 
         // 로그인 화면을 로딩 화면으로 바꾸고 GameScene을 불러온다.
         StartCoroutine(LoadGameSceneRoutine());
@@ -229,6 +243,8 @@ public class UI_Login : MonoBehaviour
         // 처리 중으로 바꾸면 점 애니메이션을 시작해 기억해 둔다.
         if (isBusy)
         {
+            // 지난 처리에서 바뀐 재시도 글이 남지 않게 앞부분을 「불러오는 중」으로 되돌린다.
+            _busyBaseText = BusyBaseText;
             _busyDotsRoutine = StartCoroutine(BusyDotsRoutine());
             return;
         }
@@ -238,21 +254,36 @@ public class UI_Login : MonoBehaviour
         _busyDotsRoutine = null;
     }
 
+    private void ShowRetry(int retryNumber)
+    {
+        // 앞부분을 「다시 시도하는 중 (n/3)」으로 바꾼다. 점 개수는 그대로 둔다.
+        _busyBaseText = string.Format(RetryBaseTextFormat, retryNumber, PlayerDataLoadRetryPolicy.MaxRetryCount);
+
+        // 다음 점 갱신을 기다리지 않고 바로 다시 그린다.
+        RefreshBusyText();
+    }
+
+    private void RefreshBusyText()
+    {
+        // 「불러오는 중..」처럼 지금 앞부분 뒤에 지금 개수만큼 점을 붙인다.
+        _busyText.text = _busyBaseText + new string('.', _busyDotCount);
+    }
+
     private IEnumerator BusyDotsRoutine()
     {
         // 점 0개부터 시작한다.
-        int dotCount = 0;
+        _busyDotCount = 0;
 
         while (true)
         {
-            // 「불러오는 중..」처럼 기준 글 뒤에 지금 개수만큼 점을 붙인다.
-            _busyText.text = BusyBaseText + new string('.', dotCount);
+            // 지금 앞부분과 점 개수로 글을 그린다.
+            RefreshBusyText();
 
             // 시간 배율과 상관없이 실제 시간으로 기다린다.
             yield return new WaitForSecondsRealtime(BusyDotInterval);
 
             // 점을 하나 늘리고, 최대 개수를 넘으면 0개로 돌린다.
-            dotCount = dotCount >= MaxBusyDots ? 0 : dotCount + 1;
+            _busyDotCount = _busyDotCount >= MaxBusyDots ? 0 : _busyDotCount + 1;
         }
     }
 

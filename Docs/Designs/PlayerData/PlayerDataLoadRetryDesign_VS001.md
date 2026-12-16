@@ -4,7 +4,7 @@
 - **근거 문서:** `Docs/Tasks/PlayerDataLoadRetryTasks.md` VS-001(T-001~T-004), `Docs/Specs/PlayerDataLoadRetrySpec.md`(FR-001, FR-002, FR-003, FR-011, AC-001, AC-002, AC-008, AC-010)
 - **승인:** 2026-12-16
 - **개요 문서:** [진행 데이터 로드 실패 처리 설계 개요](PlayerDataLoadRetryDesign.md)
-- **다음 설계:** VS-002 (VS-001 구현 뒤 작성)
+- **다음 설계:** [VS-002 데이터 로드 재시도와 횟수 표시](PlayerDataLoadRetryDesign_VS002.md)
 
 ## 1. 기능 개요 및 요구사항
 
