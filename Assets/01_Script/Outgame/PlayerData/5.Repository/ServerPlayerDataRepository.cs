@@ -4,11 +4,13 @@ using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
 using UnityEngine;
 
-// 진행 데이터를 메모리에 담아 두고 재화와 업그레이드 저장소 역할을 함께 하며, 바뀔 때마다 서버에 통째로 저장하는 저장소
+// 진행 데이터를 메모리에 담아 두고 재화와 업그레이드 저장소 역할을 함께 하며, 바뀌면 모아 두었다가(젬 변경은 바로) 정해진 시점에 서버에 통째로 저장하는 저장소
 public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 {
     // 진행 데이터 로드 한 번이 응답을 기다리는 최대 시간(초)
     private const int LoadTimeoutSeconds = 5;
+
+    private readonly PlayerDataSaveScheduler _saveScheduler = new PlayerDataSaveScheduler();
 
     private PlayerData _data = new PlayerData();
 
@@ -40,15 +42,43 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
         _data = data;
     }
 
+    public void TrySaveIfDue(double now)
+    {
+        // 지금 저장을 시작할 때가 아니면 끝낸다
+        if (!_saveScheduler.ShouldStartSave(now))
+            return;
+
+        // 응답을 기다리지 않고 저장을 보낸다
+        SendAsync().Forget();
+    }
+
+    public void SaveNowIfDirty()
+    {
+        // 아직 서버에 보내지 않은 변경이 없으면 끝낸다
+        if (!_saveScheduler.HasPendingChanges)
+            return;
+
+        // 저장 중이어도 기다리지 않고 바로 저장을 보낸다. 응답은 기다리지 않는다
+        SendAsync().Forget();
+    }
+
     private async UniTask SendAsync()
     {
-        // 진행 데이터 전체를 JSON으로 바꿔 서버에 보낸다
+        // 저장 시작을 알린다. 이 뒤에 생긴 변경은 다음 저장에 들어간다
+        _saveScheduler.OnSaveStarted();
+
+        // 지금의 진행 데이터 전체를 JSON으로 고정한다. 이 글자가 이번 저장의 스냅샷이다
         string json = JsonConvert.SerializeObject(_data);
-        ServerResponse response = await ServerApi.PostAsync("/player", json);
+
+        // 스냅샷을 서버에 보내고 응답을 기다린다
+        ServerResponse response = await ServerApi.PostAsync("/player", json, logError: false);
 
         // 저장에 실패하면 경고만 남기고 게임은 계속한다
         if (!response.IsSuccess)
-            Debug.LogWarning($"진행 데이터를 저장하지 못했습니다. ({response.StatusCode})");
+            Debug.LogWarning($"진행 데이터를 저장하지 못했습니다. 다음 주기에 다시 저장합니다. ({response.StatusCode})");
+
+        // 저장 결과와 지금 시각을 알린다. 실패면 다음 주기에 다시 저장한다
+        _saveScheduler.OnSaveCompleted(response.IsSuccess, Time.realtimeSinceStartupAsDouble);
     }
 
     public Currency Load(CurrencyType type)
@@ -59,13 +89,11 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
 
     public void Save(Currency currency)
     {
-        Debug.Log("재화 저장");
-
         // 종류를 키로 잔액을 덮어쓴다
         _data.currencies[currency.Type] = currency.Amount;
 
-        // 응답을 기다리지 않고 서버에 저장한다
-        SendAsync().Forget();
+        // 미저장 변경으로 기록한다. 젬이면 바로, 아니면 정해진 시점에 저장한다
+        _saveScheduler.MarkCurrencyChanged(currency.Type, Time.realtimeSinceStartupAsDouble);
     }
 
     public int LoadLevel(UpgradeType type)
@@ -76,12 +104,10 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
 
     public void SaveLevel(UpgradeType type, int level)
     {
-        Debug.Log("레벨 저장");
-
         // 종류를 키로 레벨을 덮어쓴다
         _data.upgrades[type] = level;
 
-        // 응답을 기다리지 않고 서버에 저장한다
-        SendAsync().Forget();
+        // 미저장 변경으로 기록한다. 서버에는 정해진 시점에 저장한다
+        _saveScheduler.MarkChanged(Time.realtimeSinceStartupAsDouble);
     }
 }

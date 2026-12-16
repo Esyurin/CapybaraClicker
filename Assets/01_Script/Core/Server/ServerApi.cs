@@ -53,21 +53,41 @@ public static class ServerApi
         return GetAsync(path);
     }
 
-    public static async UniTask<ServerResponse> PostAsync(string path, string json, params long[] expectedStatusCodes)
+    // POST 요청을 보내고, 답이 오면 상태 코드와 본문을 돌려준다
+    // expectedStatusCodes: 실패여도 오류를 남기지 않을 상태 코드 목록
+    public static UniTask<ServerResponse> PostAsync(string path, string json, params long[] expectedStatusCodes)
     {
+        // 오류 로그를 켜고 예상 상태 코드 목록을 넘겨 보낸다
+        return SendPostAsync(path, json, true, expectedStatusCodes);
+    }
+
+    // POST 요청을 보내고, 답이 오면 상태 코드와 본문을 돌려준다
+    // logError: false면 실패해도 오류를 남기지 않는다. 이때는 부르는 쪽이 직접 로그를 남긴다
+    public static UniTask<ServerResponse> PostAsync(string path, string json, bool logError)
+    {
+        // 받은 로그 여부와 빈 예상 상태 코드 목록을 넘겨 보낸다
+        return SendPostAsync(path, json, logError, Array.Empty<long>());
+    }
+
+    private static async UniTask<ServerResponse> SendPostAsync(string path, string json, bool logError, long[] expectedStatusCodes)
+    {
+        // 주소로 JSON 본문 POST 요청을 만든다. using이 끝나면 요청이 잡고 있던 메모리를 돌려준다
         string url = BaseUrl + path;
         using (UnityWebRequest request = UnityWebRequest.Post(url, json, "application/json"))
         {
             try
             {
+                // 요청을 보내고 답이 올 때까지 기다린다
                 await request.SendWebRequest();
             }
             catch (UnityWebRequestException exception)
             {
-                if (!expectedStatusCodes.Contains(request.responseCode))
+                // 오류를 남기기로 했고 예상한 상태 코드가 아닐 때만 오류로 남긴다
+                if (logError && !expectedStatusCodes.Contains(request.responseCode))
                     Debug.LogError($"서버 요청에 실패했습니다: {path}, {exception.Error}");
             }
 
+            // 상태 코드와 본문을 돌려준다. 서버에 닿지 못했으면 상태 코드가 0이다
             return new ServerResponse(request.responseCode, request.downloadHandler.text);
         }
     }
