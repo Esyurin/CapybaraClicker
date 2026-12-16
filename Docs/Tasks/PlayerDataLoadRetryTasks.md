@@ -28,7 +28,7 @@ Draft
 | --- | --- | --- | --- |
 | VS-001 | 로그인부터 데이터 로드까지 로그인 화면을 막고 "불러오는 중"을 보인다 | - | Done |
 | VS-002 | 데이터 로드가 실패하면 1·2·4초 간격으로 3번 다시 시도하고 횟수를 보인다 | VS-001, ADR-001 | Done |
-| VS-003 | 재시도까지 모두 실패하면 재시작 팝업을 띄우고 LoginScene을 다시 연다 | VS-002 | Pending |
+| VS-003 | 재시도까지 모두 실패하면 재시작 팝업을 띄우고 LoginScene을 다시 연다 | VS-002 | Done |
 | VS-004 | 서버가 답하지 않으면 5초 뒤 실패로 보고, Console에 경고 3번·오류 1번만 남긴다 | VS-002, ADR-002 | Pending |
 
 - ADR-001·ADR-002는 2026-12-16에 승인되었다. 막힌 슬라이스는 없다.
@@ -216,26 +216,26 @@ Draft
 - 제외: 앱 종료(Spec Out of Scope)
 
 **Implementation Tasks**
-- [ ] T-013. `UI_Login.prefab`에 팝업을 Editor로 만든다.
+- [x] T-013. `UI_Login.prefab`에 팝업을 Editor로 만든다.
   - `UI_Login`의 마지막 자식으로 `RestartPopup`을 두고 꺼 둔다. 덮개보다 위에 그려진다.
   - `RestartPopup`: 화면 전체 반투명 배경 `Image`(Raycast Target 켬)로 팝업 밖 클릭을 막는다(EC-006).
   - 가운데 창: 본문 TextMeshProUGUI(FR-007 문구), `RestartButton`(Button, 글 "다시 시작").
   - 1080×2400에서 문구가 잘리지 않게 줄바꿈과 크기를 맞춘다.
-- [ ] T-014. `UI_Login.cs`에 팝업과 다시 시작을 넣는다.
+- [x] T-014. `UI_Login.cs`에 팝업과 다시 시작을 넣는다.
   - `[SerializeField] private`로 `_restartPopup`(GameObject), `_restartButton`(Button)을 받는다.
   - 로드 결과가 false면 VS-002의 임시 동작을 지우고 `ShowRestartPopup()`을 부른다. 덮개와 패널 잠금은 그대로 두어 팝업 버튼만 눌리게 한다(FR-008).
   - `OnRestartButtonClicked`: 먼저 `_restartButton.interactable = false`로 중복 누름을 막는다(EC-007). 그다음 `AccountManager.Instance.SignOut()`을 부르고 `SceneManager.LoadScene("LoginScene")`을 부른다. 씬 이름은 const로 둔다.
   - `Start`에서 버튼 구독, `OnDestroy`에서 구독 해제(기존 패턴과 같게, null 확인 포함).
-- [ ] T-015. 다시 연 LoginScene의 상태를 확인한다(EC-008).
+- [x] T-015. 다시 연 LoginScene의 상태를 확인한다(EC-008).
   - `AccountManager`와 `PlayerDataManager`는 `SingletonBehaviour`가 새로 생긴 쪽을 지우므로 하나씩만 남는다. 코드 수정 없이 확인만 한다.
   - `AccountManager.Instance.IsSignedIn`이 false다(eval로 읽는다).
   - 입력 칸이 비어 있고, 안내 글이 없고, 로그인 버튼이 꺼져 있다.
-- [ ] T-016. Play 모드에서 확인한다.
+- [x] T-016. Play 모드에서 확인한다.
   - AC-004 시나리오 끝에 팝업이 뜨고, 팝업 밖과 로그인 화면이 반응하지 않으며, GameScene이 열리지 않는다(AC-006).
   - 다시 시작을 여러 번 빠르게 눌러도 씬이 한 번만 열린다(EC-007).
   - 다시 시작 뒤 Hierarchy의 DontDestroyOnLoad에 매니저가 하나씩이다. 서버를 살리고 다시 로그인하면 GameScene이 열린다(AC-007).
   - 1080×2400으로 캡처한다(AC-010 팝업 부분).
-- [ ] T-017. 린트와 컴파일을 확인한다.
+- [x] T-017. 린트와 컴파일을 확인한다.
 
 **Acceptance Criteria**
 - AC-006, AC-007, AC-009를 만족한다.
@@ -248,6 +248,19 @@ Draft
 - T-013~T-017 완료
 - VS-002의 임시 동작이 남아 있지 않다.
 - 정상 로그인과 인증 실패 흐름이 그대로다.
+
+**결과 (2026-12-16)**
+- 설계: `Docs/Designs/PlayerData/PlayerDataLoadRetryDesign_VS003.md`
+- Lint 통과, 컴파일 오류 없음, EditMode 테스트 161개 모두 통과.
+- 설계 문서의 Play 모드 시나리오 R-1~R-13을 모두 통과했다. 진짜 서버를 8001 포트에, 로컬 프록시를 8000 포트에 띄워 재현했다.
+  - 계속 500이거나 깨진 JSON이면 재시도 3번 뒤 팝업이 뜨고, 덮개·패널 잠금이 유지되며 GameScene은 열리지 않는다.
+  - 팝업 밖 누름, 방향키·Enter, 이메일 칸을 강제로 선택한 뒤의 글자·Enter 입력이 모두 막힌다. 로그인 요청도 더 나가지 않는다.
+  - 같은 프레임에 다시 시작을 3번 눌러도 LoginScene은 1번만 열린다. 다시 연 뒤 매니저는 각각 1개(DontDestroyOnLoad)이고, 로그아웃 상태이며, 화면은 처음 상태다. 그 뒤 정상 서버로 다시 로그인하면 GameScene이 열린다.
+  - 첫 요청만 실패, 틀린 비밀번호, 서버 꺼짐에서는 팝업이 뜨지 않는다. 재시도 대기 중 Play를 멈추면 예외도 추가 요청도 없다.
+  - 1080×2400 캡처에서 창·본문 두 줄·버튼이 잘리지 않는다.
+- 창은 `Attend_PopupFrame`에 9-slice 테두리(L45/B235/R45/T160)를 넣어 Sliced로 썼다. 출석 프리팹 두 곳은 Simple 방식이라 영향이 없다. 다시 가져올 때 Unity가 `.meta`에 WebGL 기본 설정 항목(덮어쓰기 꺼짐)을 자동으로 더했다.
+- R-3의 연속 프레임 포인터 클릭은 도구 응답이 느려 씬이 바뀐 뒤에 들어갔다. 중복 누름 방지는 같은 프레임 3번 누름으로 확인했다.
+- VS-002의 임시 동작(마지막 실패 뒤 로그인 화면 복귀)은 지웠다.
 
 ---
 

@@ -12,6 +12,9 @@ public class UI_Login : MonoBehaviour
     // 로그인에 성공하면 불러올 씬 이름.
     private const string GameSceneName = "GameScene";
 
+    // 다시 시작을 누르면 다시 열 씬 이름.
+    private const string LoginSceneName = "LoginScene";
+
     // 비동기 로딩은 0.9에서 멈추고 씬 활성화를 기다린다.
     private const float LoadReadyProgress = 0.9f;
 
@@ -50,6 +53,11 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _busyText;
     [SerializeField] private CanvasGroup _loginPanelGroup;
 
+    // 진행 데이터를 끝내 받지 못했을 때 띄우는 재시작 안내 팝업과 그 다시 시작 버튼.
+    [Header("재시작 팝업")]
+    [SerializeField] private GameObject _restartPopup;
+    [SerializeField] private Button _restartButton;
+
     // 로그인 버튼 한 번으로 가입과 로그인을 처리하는 유스케이스.
     private readonly LogInOrRegisterUseCase _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
 
@@ -84,6 +92,9 @@ public class UI_Login : MonoBehaviour
         // 로그인 버튼을 누르면 OnLoginButtonClicked가 불리게 한다
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
 
+        // 다시 시작 버튼을 누르면 OnRestartButtonClicked가 불리게 한다
+        _restartButton.onClick.AddListener(OnRestartButtonClicked);
+
         // 두 칸에 글자를 칠 때마다 OnInputChanged가 불리게 한다
         _emailInput.onValueChanged.AddListener(OnInputChanged);
         _passwordInput.onValueChanged.AddListener(OnInputChanged);
@@ -97,6 +108,10 @@ public class UI_Login : MonoBehaviour
         // 로그인 버튼 구독을 끊는다. 먼저 사라졌으면 넘어간다
         if (_loginButton != null)
             _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
+
+        // 다시 시작 버튼 구독을 끊는다. 먼저 사라졌으면 넘어간다
+        if (_restartButton != null)
+            _restartButton.onClick.RemoveListener(OnRestartButtonClicked);
 
         // 두 입력 칸 구독을 끊는다. 먼저 사라졌으면 넘어간다
         if (_emailInput != null)
@@ -187,18 +202,33 @@ public class UI_Login : MonoBehaviour
         if (this == null)
             return;
 
-        // 모든 시도가 실패하면 잠금을 풀고 로그인 버튼을 다시 켜서 다시 시도할 수 있게 한다.
+        // 모든 시도가 실패하면 잠금을 그대로 둔 채 재시작 팝업을 띄운다. 다시 시작으로만 빠져나갈 수 있다.
         if (!loaded)
         {
-            SetBusy(false);
-            _isLoading = false;
-            _loginButton.interactable = true;
-            _messageText.text = "진행 데이터를 불러오지 못했습니다.";
+            ShowRestartPopup();
             return;
         }
 
         // 로그인 화면을 로딩 화면으로 바꾸고 GameScene을 불러온다.
         StartCoroutine(LoadGameSceneRoutine());
+    }
+
+    private void ShowRestartPopup()
+    {
+        // 재시작 팝업을 켠다. 덮개·패널 잠금·불러오는 중 표시는 그대로 두어 팝업 버튼만 눌리게 한다.
+        _restartPopup.SetActive(true);
+    }
+
+    private void OnRestartButtonClicked()
+    {
+        // 씬이 바뀌기 전에 다시 눌리지 않게 다시 시작 버튼을 끈다.
+        _restartButton.interactable = false;
+
+        // 로그인한 상태를 비운다.
+        AccountManager.Instance.SignOut();
+
+        // LoginScene을 처음부터 다시 연다.
+        SceneManager.LoadScene(LoginSceneName);
     }
 
     private IEnumerator LoadGameSceneRoutine()

@@ -5,7 +5,7 @@
 - **승인:** 2026-12-16
 - **개요 문서:** [진행 데이터 로드 실패 처리 설계 개요](PlayerDataLoadRetryDesign.md)
 - **이전 설계:** [VS-001 로그인 화면을 막고 "불러오는 중"을 보인다](PlayerDataLoadRetryDesign_VS001.md). 이 문서는 VS-001 구현(커밋 `3aae925`)의 실제 코드를 기준으로 한다.
-- **다음 설계:** VS-003, VS-004 (VS-002 구현 뒤 작성)
+- **다음 설계:** [VS-003 재시작 팝업을 띄우고 LoginScene을 다시 연다](PlayerDataLoadRetryDesign_VS003.md), VS-004 (VS-003 구현 뒤 작성)
 
 ## 1. 기능 개요 및 요구사항
 
