@@ -14,7 +14,9 @@ public static class ServerApi
     // GET 요청을 보내고, 답이 오면 상태 코드와 본문을 돌려준다
     // timeoutSeconds: 응답을 기다리는 최대 시간(초). 0이면 제한이 없다
     // logError: false면 실패해도 오류를 남기지 않는다. 이때는 부르는 쪽이 직접 로그를 남긴다
-    public static async UniTask<ServerResponse> GetAsync(string path, int timeoutSeconds = 0, bool logError = true)
+    // accessToken: 넘기면 Authorization 헤더에 담아 보낸다. 로그인이 필요 없는 요청은 비워 둔다
+    public static async UniTask<ServerResponse> GetAsync(string path, int timeoutSeconds = 0, bool logError = true,
+        string accessToken = null)
     {
         // 주소로 GET 요청을 만든다. using이 끝나면 요청이 잡고 있던 메모리를 돌려준다
         using (UnityWebRequest request = UnityWebRequest.Get(BaseUrl + path))
@@ -22,6 +24,9 @@ public static class ServerApi
             // 대기 시간을 정했으면 그 시간이 지나도 답이 없을 때 요청을 끊는다. 이때 상태 코드는 0이다
             if (timeoutSeconds > 0)
                 request.timeout = timeoutSeconds;
+
+            // 보내기 전에 토큰 헤더를 붙인다
+            SetAccessToken(request, accessToken);
 
             try
             {
@@ -40,7 +45,8 @@ public static class ServerApi
         }
     }
 
-    public static UniTask<ServerResponse> GetAsync(string path, Dictionary<string, string> parameters)
+    public static UniTask<ServerResponse> GetAsync(string path, Dictionary<string, string> parameters,
+        string accessToken = null)
     {
         foreach (KeyValuePair<string, string> pair in parameters)
         {
@@ -50,7 +56,7 @@ public static class ServerApi
             path += $"{separator}{key}={value}";
         }
 
-        return GetAsync(path);
+        return GetAsync(path, accessToken: accessToken);
     }
 
     // POST 요청을 보내고, 답이 오면 상태 코드와 본문을 돌려준다
@@ -63,18 +69,23 @@ public static class ServerApi
 
     // POST 요청을 보내고, 답이 오면 상태 코드와 본문을 돌려준다
     // logError: false면 실패해도 오류를 남기지 않는다. 이때는 부르는 쪽이 직접 로그를 남긴다
-    public static UniTask<ServerResponse> PostAsync(string path, string json, bool logError)
+    // accessToken: 넘기면 Authorization 헤더에 담아 보낸다
+    public static UniTask<ServerResponse> PostAsync(string path, string json, bool logError, string accessToken = null)
     {
-        // 받은 로그 여부와 빈 예상 상태 코드 목록을 넘겨 보낸다
-        return SendPostAsync(path, json, logError, Array.Empty<long>());
+        return SendPostAsync(path, json, logError, Array.Empty<long>(), accessToken);
     }
 
-    private static async UniTask<ServerResponse> SendPostAsync(string path, string json, bool logError, long[] expectedStatusCodes)
+
+    private static async UniTask<ServerResponse> SendPostAsync(string path, string json, bool logError,
+        long[] expectedStatusCodes, string accessToken = null)
     {
         // 주소로 JSON 본문 POST 요청을 만든다. using이 끝나면 요청이 잡고 있던 메모리를 돌려준다
         string url = BaseUrl + path;
         using (UnityWebRequest request = UnityWebRequest.Post(url, json, "application/json"))
         {
+            // 보내기 전에 토큰 헤더를 붙인다
+            SetAccessToken(request, accessToken);
+
             try
             {
                 // 요청을 보내고 답이 올 때까지 기다린다
@@ -90,5 +101,12 @@ public static class ServerApi
             // 상태 코드와 본문을 돌려준다. 서버에 닿지 못했으면 상태 코드가 0이다
             return new ServerResponse(request.responseCode, request.downloadHandler.text);
         }
+    }
+
+    private static void SetAccessToken(UnityWebRequest request, string accessToken)
+    {
+        // 토큰을 넘긴 요청에만 「Authorization: Bearer 토큰」 헤더를 붙인다. Bearer 뒤에는 공백 한 칸을 둔다
+        if (!string.IsNullOrEmpty(accessToken))
+            request.SetRequestHeader("Authorization", "Bearer " + accessToken);
     }
 }

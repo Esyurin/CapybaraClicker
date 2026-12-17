@@ -14,10 +14,20 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
 
     private PlayerData _data = new PlayerData();
 
+    // 로그인할 때 서버가 발급한 토큰. 진행 데이터를 읽고 쓸 때마다 함께 보낸다
+    private readonly string _accessToken;
+
+    public ServerPlayerDataRepository(string accessToken)
+    {
+        // 토큰을 들고 있는다
+        _accessToken = accessToken;
+    }
+
     public async UniTask LoadAsync()
     {
         // 서버에 저장한 진행 데이터를 읽는다. 응답은 5초까지만 기다리고, 실패 로그는 로드 유스케이스가 남기므로 공용 GET은 오류를 남기지 않는다
-        ServerResponse response = await ServerApi.GetAsync("/player", timeoutSeconds: LoadTimeoutSeconds, logError: false);
+        ServerResponse response =
+            await ServerApi.GetAsync("/player", timeoutSeconds: LoadTimeoutSeconds, logError: false, _accessToken);
 
         // 불러오기에 실패하면 게임을 시작하지 않는다. 빈 데이터로 시작하면 서버의 진행 데이터를 덮어쓴다. 시간 초과면 상태 코드가 0이다
         if (!response.IsSuccess)
@@ -71,7 +81,7 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
         string json = JsonConvert.SerializeObject(_data);
 
         // 스냅샷을 서버에 보내고 응답을 기다린다
-        ServerResponse response = await ServerApi.PostAsync("/player", json, logError: false);
+        ServerResponse response = await ServerApi.PostAsync("/player", json, logError: false, _accessToken);
 
         // 저장에 실패하면 경고만 남기고 게임은 계속한다
         if (!response.IsSuccess)

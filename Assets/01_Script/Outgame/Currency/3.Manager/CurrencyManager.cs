@@ -15,11 +15,10 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 
     protected override void OnAwake()
     {
-        // 로그인한 이메일이 없으면 경고를 남기고 로그인 화면으로 돌아간다
-        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
-        if (string.IsNullOrEmpty(email))
+        // 로그인하지 않았으면 경고를 남기고 로그인 화면으로 돌아간다
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsLoggedIn)
         {
-            Debug.LogWarning($"{name}: 로그인한 이메일이 없어 {LoginSceneName}을 엽니다.");
+            Debug.LogWarning($"{name}: 로그인이 필요해 {LoginSceneName}을 엽니다.");
             SceneManager.LoadScene(LoginSceneName);
             return;
         }

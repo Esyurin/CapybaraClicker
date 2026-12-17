@@ -13,14 +13,32 @@ public class ServerAuthService : IAuthService
     {
         string json = ToRequestJson(account);
         ServerResponse response = await ServerApi.PostAsync(RegisterPath, json, EmailAlreadyExistsStatusCode);
-        return ToSignUpResult(response.StatusCode);
+
+        // 가입에 실패하면 그 이유를 돌려준다
+        AuthResult result = ToSignUpResult(response.StatusCode);
+        if (!result.IsSuccess)
+            return result;
+
+        // 토큰은 로그인할 때만 나오므로, 가입에 성공하면 바로 로그인까지 한다
+        return await SignIn(account);
     }
 
     public async UniTask<AuthResult> SignIn(Account account)
     {
         string json = ToRequestJson(account);
         ServerResponse response = await ServerApi.PostAsync(LoginPath, json, InvalidCredentialsStatusCode);
-        return ToSignInResult(response.StatusCode);
+
+        // 실패면 상태 코드로 이유를 정해 돌려준다
+        AuthResult result = ToSignInResult(response.StatusCode);
+        if (!result.IsSuccess)
+            return result;
+
+        // 성공이면 응답에서 이메일과 토큰을 꺼낸다. 하나라도 없으면 쓸 수 없는 응답이다
+        var login = JsonUtility.FromJson<LoginResponse>(response.Body);
+        if (login == null || string.IsNullOrEmpty(login.email) || string.IsNullOrEmpty(login.access_token))
+            return AuthResult.Fail(AuthFailReason.ServerUnreachable);
+
+        return AuthResult.Success(login.email, login.access_token);
     }
 
     public void SignOut()
