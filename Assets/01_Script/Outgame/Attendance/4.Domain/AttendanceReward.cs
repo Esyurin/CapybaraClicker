@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// 출석 보상 한 줄의 기획 값. 서버 CSV에서 만들고 코드에서는 읽기만 한다
+// 출석 보상 한 줄의 기획 값. 서버 보상표에서 만들고 코드에서는 읽기만 한다
 [Serializable]
 public class AttendanceReward
 {

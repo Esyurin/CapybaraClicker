@@ -11,7 +11,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     private const string LoginSceneName = "LoginScene";
     private const float PeriodicCheckIntervalSeconds = 30f;
 
-    [SerializeField] private string _rewardTableUrl = "http://127.0.0.1:8000/tables/attendance";
+    [SerializeField] private string _rewardTableUrl = "http://127.0.0.1:8000/tables/attendance_reward";
 
     private IAttendanceRepository _repository;
     private IDateProvider _dateProvider;
@@ -53,7 +53,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         if (_repository == null)
             return;
 
-        // 받는 중으로 두고, 서버에서 보상 CSV를 받는 코루틴을 시작한다
+        // 받는 중으로 두고, 서버에서 보상표 JSON을 받는 코루틴을 시작한다
         Availability = AttendanceAvailability.Loading;
         ServerAttendanceRewardLoader loader = new ServerAttendanceRewardLoader(_rewardTableUrl);
         StartCoroutine(loader.Load(HandleRewardsLoaded, HandleRewardsLoadFailed));

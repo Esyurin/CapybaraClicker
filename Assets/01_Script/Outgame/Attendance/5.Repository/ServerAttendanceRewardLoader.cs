@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.Networking;
 
-// 서버에서 출석 보상 CSV를 받아 파서에 넘기고, 결과를 성공 또는 실패로 알리는 로더
+// 서버에서 출석 보상표 JSON을 받아 파서에 넘기고, 결과를 성공 또는 실패로 알리는 로더
 public class ServerAttendanceRewardLoader
 {
     private const int TimeoutSeconds = 5;
@@ -62,7 +62,7 @@ public class ServerAttendanceRewardLoader
             }
 
             // 본문을 보상 7줄로 바꾼다. 형식이 틀리면 실패로 알린다
-            if (!AttendanceRewardCsvParser.TryParse(request.downloadHandler.text, out IReadOnlyList<AttendanceReward> rewards, out string error))
+            if (!AttendanceRewardJsonParser.TryParse(request.downloadHandler.text, out IReadOnlyList<AttendanceReward> rewards, out string error))
             {
                 onFailed($"형식 오류: {error}");
                 yield break;
